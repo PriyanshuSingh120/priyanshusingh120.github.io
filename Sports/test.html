@@ -1,968 +1,216 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Prigames Sports Live | Official Streaming Hub</title>
-    
-    <!-- Preconnect & DNS-Prefetch for instant handshake with streaming hosts -->
-    <link rel="dns-prefetch" href="https://webcric.im">
-    <link rel="preconnect" href="https://webcric.im" crossorigin>
-    <link rel="dns-prefetch" href="https://trendy48.online">
-    <link rel="preconnect" href="https://trendy48.online" crossorigin>
-    <link rel="dns-prefetch" href="https://freecdn.st">
-    <link rel="preconnect" href="https://freecdn.st" crossorigin>
-
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-        :root { 
-            --neon: #00ff6a; 
-            --neon-glow: rgba(0, 255, 106, 0.35);
-            --bg-dark: #07090c;
-        }
-        
-        * {
-            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-            -webkit-tap-highlight-color: transparent;
-        }
-        
-        body { 
-            background: radial-gradient(circle at 50% 0%, #111a14 0%, var(--bg-dark) 55%); 
-            color: #ffffff; 
-            overflow-x: hidden;
-            overscroll-behavior: none;
-            min-height: 100vh;
-        }
-
-        .mono-font {
-            font-family: 'JetBrains Mono', monospace;
-        }
-
-        /* Glassmorphism styling */
-        .glass-panel {
-            background: rgba(18, 22, 28, 0.75);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
-        }
-
-        /* Stream frame styling */
-        .player-frame-wrapper {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 16/9;
-            background: #000;
-            border-radius: 20px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.95), 0 0 35px -5px rgba(0, 255, 106, 0.08);
-            transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .player-frame-wrapper.theatre {
-            max-width: 100vw !important;
-            border-radius: 0;
-            border-left: none;
-            border-right: none;
-            box-shadow: 0 25px 80px rgba(0,0,0,0.95);
-        }
-
-        iframe {
-            position: absolute;
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%;
-            border: 0;
-            z-index: 2;
-            background: #000;
-        }
-
-        /* Ambient background grid */
-        .bg-grid {
-            background-size: 32px 32px;
-            background-image: 
-                linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-                linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-        }
-
-        /* Custom scrollbar */
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: #07090c; }
-        ::-webkit-scrollbar-thumb { background: #1f2730; border-radius: 3px; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Stream Player</title>
+  <!-- Load Tailwind CSS for responsive layout and modern styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Inter font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    /* Ensure any injected player iframe scales cleanly inside the responsive wrapper */
+    #player-mount iframe {
+      width: 100% !important;
+      height: 100% !important;
+      border: 0;
+      border-radius: 0.75rem;
+      display: block;
+    }
+  </style>
 </head>
-<body class="flex flex-col items-center justify-start min-h-screen px-3 sm:px-6 py-4 md:py-8 bg-grid">
+<body class="bg-neutral-950 text-neutral-100 min-h-screen flex flex-col antialiased selection:bg-emerald-500 selection:text-white">
 
-    <!-- Ambient Glowing Orb behind player -->
-    <div class="fixed top-12 left-1/2 -translate-x-1/2 w-[550px] h-[320px] bg-[#00ff6a]/10 blur-[130px] rounded-full pointer-events-none -z-10"></div>
+  <!-- Top Navigation Header -->
+  <header class="bg-neutral-900/90 backdrop-blur border-b border-neutral-800 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+          <!-- Play / Broadcast Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5.14v14l11-7-11-7z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">StreamHub</h1>
+          <p class="text-xs text-neutral-400 mt-0.5">Clean Embed Player</p>
+        </div>
+      </div>
 
-    <div class="w-full max-w-5xl flex flex-col gap-4 md:gap-6">
-        
-        <!-- Top Navigation Header -->
-        <header class="glass-panel w-full rounded-2xl px-4 sm:px-6 py-3.5 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-                <!-- Brand Logo Icon -->
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#00ff6a] to-emerald-600 flex items-center justify-center text-black font-black text-xl shadow-lg shadow-[#00ff6a]/20">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-                    </svg>
-                </div>
+      <!-- Live Indicator & Quick Controls -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-red-500/15 text-red-400 border border-red-500/30">
+          <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+          LIVE
+        </span>
+        <button
+          id="reloadBtn"
+          type="button"
+          onclick="reloadPlayer()"
+          class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium bg-neutral-800 hover:bg-neutral-700 text-neutral-200 border border-neutral-700 transition cursor-pointer"
+        >
+          Reload Stream
+        </button>
+      </div>
+    </div>
+  </header>
 
-                <div class="flex flex-col">
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-xl sm:text-2xl font-black tracking-tight leading-none uppercase">
-                            Prigames <span class="text-[#00ff6a]">Sports</span>
-                        </h1>
-                        <span class="text-[10px] bg-[#ff0055]/20 text-[#ff3377] border border-[#ff0055]/30 px-2 py-0.5 rounded-full font-bold uppercase tracking-wider flex items-center gap-1.5">
-                            <span class="w-1.5 h-1.5 rounded-full bg-[#ff0055] animate-pulse"></span>
-                            Live
-                        </span>
-                    </div>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span class="flex h-2 w-2 relative">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#00ff6a] opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#00ff6a]"></span>
-                        </span>
-                        <span class="text-[11px] text-zinc-400 font-medium tracking-wide">Turbo Stream Engine</span>
-                        <span class="text-zinc-600 text-[10px]">•</span>
-                        <span id="header-server-tag" class="text-[11px] text-[#00ff6a] font-semibold mono-font">SERVER 1 ACTIVE</span>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Controls (Ad-Shield Toggle, Theatre & Fullscreen) -->
-            <div class="flex items-center gap-2">
-                <!-- Built-in Popup/Ad Shield Toggle -->
-                <button 
-                    onclick="toggleAdShield()" 
-                    id="adshield-btn"
-                    title="Blocks popups and redirect scripts inside stream iframes" 
-                    class="bg-[#00ff6a]/15 text-[#00ff6a] border border-[#00ff6a]/30 hover:bg-[#00ff6a]/25 px-2.5 py-2 rounded-xl active:scale-95 transition-all hidden sm:flex items-center gap-1.5 text-xs font-bold">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                    </svg>
-                    <span id="adshield-label">Shield: ON</span>
-                </button>
+  <!-- Main Player Stage -->
+  <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-6">
 
-                <button 
-                    onclick="toggleTheatre()" 
-                    id="theatre-btn"
-                    title="Toggle Wide/Theatre Mode" 
-                    class="bg-white/5 hover:bg-white/10 text-white/80 hover:text-white p-2.5 rounded-xl border border-white/10 active:scale-95 transition-all hidden md:flex items-center gap-1.5 text-xs font-semibold">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <rect x="2" y="4" width="20" height="16" rx="3"/>
-                        <path d="M7 8h10v8H7z" fill="rgba(255,255,255,0.15)"/>
-                    </svg>
-                    <span>Theatre</span>
-                </button>
-
-                <button 
-                    onclick="toggleFS()" 
-                    title="Fullscreen Mode" 
-                    class="bg-white/5 hover:bg-white/10 text-white/80 hover:text-white p-2.5 rounded-xl border border-white/10 active:scale-95 transition-all flex items-center gap-1.5 text-xs font-semibold">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
-                    </svg>
-                    <span class="hidden sm:inline">Fullscreen</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Video Streaming Box -->
-        <main class="w-full flex flex-col items-center">
-            <div id="player-container" class="player-frame-wrapper w-full">
-
-                <!-- Stream Loading Overlay -->
-                <div id="player-loader" class="absolute inset-0 flex flex-col items-center justify-center bg-[#07090c]/90 backdrop-blur-sm z-20 transition-opacity duration-200">
-                    <div class="relative w-12 h-12 mb-3">
-                        <div class="absolute inset-0 rounded-full border-4 border-white/10"></div>
-                        <div class="absolute inset-0 rounded-full border-4 border-t-[#00ff6a] border-r-[#00ff6a] animate-spin"></div>
-                    </div>
-                    <p class="text-xs font-bold text-white/90 uppercase tracking-widest mono-font flex items-center gap-1.5">
-                        <span>Connecting Stream</span>
-                        <span class="animate-pulse">...</span>
-                    </p>
-                    <button onclick="hideLoader()" class="mt-3 bg-white/10 hover:bg-white/20 text-white/80 hover:text-white text-[10px] uppercase font-bold tracking-wider px-3 py-1.5 rounded-lg border border-white/10 transition-all">
-                        Show Player Now
-                    </button>
-                </div>
-
-                <!-- Server 3 Custom URL Form Setup Modal / Overlay -->
-                <div id="custom-setup-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-zinc-950/95 p-6 text-center z-10 hidden">
-                    <div class="max-w-md w-full flex flex-col items-center gap-4">
-                        <div class="w-14 h-14 rounded-2xl bg-[#00ff6a]/10 flex items-center justify-center border border-[#00ff6a]/30 text-[#00ff6a]">
-                            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
-                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
-                            </svg>
-                        </div>
-                        <div>
-                            <h3 class="text-lg font-black uppercase tracking-tight text-white">Custom Backup Server</h3>
-                            <p class="text-xs text-zinc-400 mt-1 max-w-sm mx-auto">
-                                Enter a live stream URL, web page, or HLS/iframe embed to broadcast on Server 3.
-                            </p>
-                        </div>
-                        <div class="w-full flex flex-col sm:flex-row gap-2 mt-2">
-                            <input 
-                                type="url" 
-                                id="custom-url-input" 
-                                placeholder="https://example.com/stream-link" 
-                                class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-xs focus:outline-none focus:ring-2 focus:ring-[#00ff6a]/50 focus:border-[#00ff6a] text-white placeholder-zinc-500 mono-font"
-                            >
-                            <button onclick="saveCustomServer()" class="bg-[#00ff6a] hover:bg-[#00e65f] text-black font-extrabold px-6 py-3 rounded-xl text-xs uppercase tracking-wider active:scale-95 transition-all shadow-md shadow-[#00ff6a]/20">
-                                Connect
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Dynamic Container for Live Stream Video Frame -->
-                <div id="iframe-mount" class="w-full h-full"></div>
-            </div>
-        </main>
-
-        <!-- Server Selector Hub -->
-        <section class="glass-panel p-4 rounded-2xl flex flex-col gap-3">
-            <div class="flex items-center justify-between px-1">
-                <div class="flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-[#00ff6a]"></span>
-                    <span class="text-[11px] text-white/50 uppercase font-black tracking-widest">Select Streaming Server</span>
-                </div>
-                <div class="flex items-center gap-1.5">
-                    <span class="text-[10px] text-zinc-400">Active:</span>
-                    <span id="active-server-badge" class="text-[10px] bg-[#00ff6a]/15 text-[#00ff6a] border border-[#00ff6a]/30 px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider mono-font">
-                        Server 1
-                    </span>
-                </div>
-            </div>
-            
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <!-- Server 1 (TNT Sports 2) -->
-                <button 
-                    onclick="switchServer(1)" 
-                    id="srv-btn-1" 
-                    class="py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#00ff6a] text-black text-center transition-all flex items-center justify-between shadow-lg shadow-[#00ff6a]/15">
-                    <span class="flex items-center gap-2 font-black">
-                        <span class="w-2 h-2 rounded-full bg-black"></span>
-                        TNT Sports 2
-                    </span>
-                    <span class="text-[10px] opacity-80 font-bold">HD</span>
-                </button>
-
-                <!-- Server 2 -->
-                <button 
-                    onclick="switchServer(2)" 
-                    id="srv-btn-2" 
-                    class="py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/5 text-center transition-all flex items-center justify-between">
-                    <span class="flex items-center gap-2 font-black">
-                        <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                        Sony Sports
-                    </span>
-                    <span class="text-[10px] text-[#00ff6a] font-bold">SONY</span>
-                </button>
-
-                <!-- Server 3 -->
-                <button 
-                    onclick="switchServer(3)" 
-                    id="srv-btn-3" 
-                    class="py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/5 text-center transition-all flex items-center justify-between">
-                    <span class="flex items-center gap-2 font-black">
-                        <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                        Server 3
-                    </span>
-                    <span id="srv3-indicator" class="text-[10px] text-zinc-400 font-bold">Backup</span>
-                </button>
-
-                <!-- Server 4 (Willow 2 by Cricbuzz) -->
-                <button 
-                    onclick="switchServer(4)" 
-                    id="srv-btn-4" 
-                    class="py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/5 text-center transition-all flex items-center justify-between">
-                    <span class="flex items-center gap-2 font-black">
-                        <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
-                        Willow 2
-                    </span>
-                    <span class="text-[10px] text-[#00ff6a] font-bold">HD</span>
-                </button>
-            </div>
-
-            <!-- Kid-Friendly / Easy Popup & Ad Blocker Toggle Card -->
-            <div class="bg-white/[0.03] border border-white/10 rounded-xl p-3 flex items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div id="shield-icon-box" class="w-10 h-10 rounded-xl bg-[#00ff6a]/15 border border-[#00ff6a]/30 text-[#00ff6a] flex items-center justify-center shrink-0 transition-colors">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                            <path d="M9 12l2 2 4-4"/>
-                        </svg>
-                    </div>
-                    <div class="flex flex-col">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xs sm:text-sm font-extrabold text-white">Popup & Ad Blocker</span>
-                            <span id="shield-status-pill" class="text-[10px] bg-[#00ff6a]/20 text-[#00ff6a] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wide">ON</span>
-                        </div>
-                        <p id="shield-helper-text" class="text-[11px] text-zinc-400 leading-snug mt-0.5">
-                            Blocks annoying popups automatically. <span class="text-zinc-200 font-semibold">Turn OFF if a video refuses to play.</span>
-                        </p>
-                    </div>
-                </div>
-
-                <!-- Large Easy-to-Tap Switch -->
-                <button 
-                    type="button"
-                    role="switch"
-                    aria-checked="true"
-                    onclick="toggleAdShield()" 
-                    id="adshield-switch"
-                    class="relative inline-flex h-8 w-14 shrink-0 cursor-pointer rounded-full border-2 border-transparent bg-[#00ff6a] transition-colors duration-200 ease-in-out focus:outline-none active:scale-95">
-                    <span class="sr-only">Toggle Popup Blocker</span>
-                    <span id="adshield-knob" class="pointer-events-none inline-block h-7 w-7 transform rounded-full bg-black shadow-md ring-0 transition duration-200 ease-in-out translate-x-6"></span>
-                </button>
-            </div>
-        </section>
-
-        <!-- DYNAMIC CHANNEL SCOREBOARD & HIGHLIGHTS SECTION -->
-        <section class="glass-panel p-4 sm:p-6 rounded-2xl flex flex-col gap-4">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3.5">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-3 h-3 rounded-full bg-[#00ff6a] animate-pulse"></div>
-                    <div>
-                        <h2 class="text-sm font-extrabold tracking-wider uppercase text-white" id="scorecard-main-title">TNT Sports 2 Live Match Center</h2>
-                        <p class="text-[11px] text-zinc-400" id="scorecard-sub-title">UEFA Champions League • Live Football Match</p>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <!-- Mode Toggle: Live Scorecard vs Highlights Feed -->
-                    <div class="bg-white/5 border border-white/10 p-1 rounded-xl flex items-center gap-1">
-                        <button onclick="setChannelMode('live')" id="mode-btn-live" class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#00ff6a] text-black transition-all">
-                            Live Score
-                        </button>
-                        <button onclick="setChannelMode('highlights')" id="mode-btn-highlights" class="px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-all">
-                            Highlights
-                        </button>
-                    </div>
-                    <button onclick="refreshLiveScorecard()" class="text-[11px] bg-[#00ff6a]/15 text-[#00ff6a] hover:bg-[#00ff6a]/25 px-3 py-2 rounded-xl border border-[#00ff6a]/30 transition-all font-bold uppercase tracking-wider">
-                        Refresh
-                    </button>
-                </div>
-            </div>
-
-            <!-- DYNAMIC SCOREBOARD OR HIGHLIGHTS CONTAINER -->
-            <div id="scoreboard-content" class="flex flex-col gap-4 transition-all duration-300">
-                <!-- Javascript injects content here -->
-            </div>
-        </section>
-
-        <!-- Social Action Buttons & Stream Controls -->
-        <footer class="flex flex-col gap-3 w-full pb-6">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <a href="https://t.me/prigames" target="_blank" rel="noopener noreferrer" class="bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white py-3.5 px-4 rounded-xl font-bold uppercase text-xs flex items-center justify-center gap-2.5 active:scale-95 transition-all shadow-lg shadow-sky-500/20">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.69-.52.35-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.35-.49.96-.75 3.78-1.65 6.31-2.74 7.58-3.27 3.61-1.5 4.35-1.76 4.84-1.77.11 0 .35.03.51.16.13.11.17.26.18.37 0 .04 0 .09-.01.13z"/>
-                    </svg>
-                    <span>Join Official Telegram Channel</span>
-                </a>
-                
-                <button onclick="shareStream()" class="bg-[#00ff6a] hover:bg-[#00e65f] text-black py-3.5 px-4 rounded-xl font-black uppercase text-xs flex items-center justify-center gap-2 active:scale-95 transition-all shadow-lg shadow-[#00ff6a]/20">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>
-                    </svg>
-                    <span>Share Live Stream</span>
-                </button>
-            </div>
-
-            <!-- Broadcaster Meta & Stream Tools -->
-            <div class="glass-panel p-3.5 sm:p-4 rounded-2xl flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center text-base font-black text-[#00ff6a]">
-                        ⚡
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="text-[10px] text-zinc-400 uppercase font-bold tracking-wider leading-none">Official Broadcaster</span>
-                        <span class="text-sm font-extrabold text-white mt-1">Prigames Sports Network</span>
-                    </div>
-                </div>
-
-                <div class="flex items-center gap-2">
-                    <button 
-                        id="reset-custom-btn" 
-                        onclick="resetCustomServer()" 
-                        class="bg-white/5 hover:bg-white/10 text-white/80 hover:text-white px-3 py-2 rounded-xl border border-white/10 transition-all flex items-center gap-1.5 text-xs font-semibold" 
-                        title="Configure custom server 3">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 20h9M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                        </svg>
-                        <span class="hidden sm:inline">Server URL</span>
-                    </button>
-
-                    <button 
-                        onclick="refreshStream()" 
-                        title="Reconnect Stream" 
-                        class="bg-white/5 hover:bg-white/10 text-white/80 hover:text-white p-2.5 rounded-xl border border-white/10 hover:border-white/20 transition-all active:scale-95 flex items-center justify-center">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-        </footer>
+    <!-- Status / Info Banner -->
+    <div id="statusBanner" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-900 border border-neutral-800 rounded-xl px-4 py-3">
+      <div class="flex items-center gap-2.5 text-sm text-amber-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Please wait 10–15 seconds for the stream player to initialize.</span>
+      </div>
+      <div class="text-xs text-neutral-400 font-mono" id="streamMeta">
+        Host: playsza.st &bull; Stream ID: sony1c
+      </div>
     </div>
 
-    <!-- Notification Toast Popup -->
-    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-white/20 text-white px-5 py-2.5 rounded-full text-xs font-bold uppercase tracking-wider opacity-0 translate-y-6 transition-all duration-300 z-50 pointer-events-none shadow-2xl flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#00ff6a]"></span>
-        <span id="toast-msg">Server Loaded</span>
-    </div>
+    <!-- Responsive 16:9 Video Container -->
+    <section aria-label="Video Player" class="w-full bg-black rounded-2xl border border-neutral-800 shadow-2xl overflow-hidden">
+      <div class="relative w-full aspect-video bg-neutral-900">
+        <!--
+          Extracted Player Mount:
+          In the original page, the player was initialized via:
+            fn="playsza.st"; fid="sony1c"; v_width="98%"; v_height=...;
+            <script src="/js/plays.js"></script>
+          Because /js/plays.js was a relative path on the source domain, we point directly
+          to the resolved player embed endpoint (and support custom stream IDs below).
+        -->
+        <div id="player-mount" class="w-full h-full"></div>
+      </div>
+    </section>
 
-    <script>
-        // Server URL Configurations
-        const SERVERS = {
-            1: "https://webcric.im/frame1.htm", // TNT Sports 2 (Football Live / Match Highlights)
-            2: "https://trendy48.online/live-tv?ch=sonysportsnetwork-in",
-            3: "https://freecdn.st/hembedplayer/csstream1/1/960/540",
-            4: "https://webcric.im/frame4.htm"  // Willow 2 (England vs Pakistan Test Match)
-        };
+    <!-- Stream Switcher & Custom Stream Controls -->
+    <section class="bg-neutral-900 border border-neutral-800 rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div>
+        <h2 class="text-sm font-semibold text-white">Stream Configuration</h2>
+        <p class="text-xs text-neutral-400 mt-0.5">
+          Extracted from your source (<code class="text-neutral-300">fn="playsza.st"</code>, <code class="text-neutral-300">fid="sony1c"</code>). Note: Remote embed hosts may still enforce server-side domain checks.
+        </p>
+      </div>
 
-        const SERVER_NAMES = {
-            1: "TNT Sports 2",
-            2: "Sony Sports",
-            3: "Server 3",
-            4: "Willow 2 by Cricbuzz"
-        };
+      <form onsubmit="handleCustomStream(event)" class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+        <input
+          id="hostInput"
+          type="text"
+          value="playsza.st"
+          aria-label="Embed Host"
+          placeholder="Embed host (e.g. playsza.st)"
+          class="w-full sm:w-40 px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-700 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+        />
+        <input
+          id="fidInput"
+          type="text"
+          value="sony1c"
+          aria-label="Stream ID"
+          placeholder="Stream ID (e.g. sony1c)"
+          class="w-full sm:w-36 px-3 py-2 rounded-lg bg-neutral-950 border border-neutral-700 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-emerald-500"
+        />
+        <button
+          type="submit"
+          class="w-full sm:w-auto px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-medium transition cursor-pointer shrink-0"
+        >
+          Load Stream
+        </button>
+      </form>
+    </section>
 
-        let currentChannelMode = 'live'; // 'live' or 'highlights'
+    <!-- Toast Notification Box (replaces alert) -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 bg-neutral-800 border border-neutral-700 text-neutral-100 text-sm px-4 py-3 rounded-xl shadow-lg"></div>
+  </main>
 
-        // Match Data mapped for both channels (Live and Highlights modes)
-        const CHANNEL_DATA = {
-            tnt2: {
-                title: "TNT Sports 2 Broadcast Hub",
-                subtitle: "UEFA Champions League • Group Stage Live Feed",
-                live: {
-                    teams: "Arsenal vs AC Milan",
-                    statusBadge: "Live • 2nd Half (78')",
-                    statusColor: "bg-blue-500/20 text-blue-400 border border-blue-500/30",
-                    scoreHeader: "2 - 1",
-                    subScore: "Agg: 3-2 • Possession: 54% - 46%",
-                    summaryText: "Bukayo Saka scores a stunning curling strike into the top corner in the 72nd minute to put Arsenal ahead!",
-                    keyStats: [
-                        { label: "Shots on Target", val1: "7", val2: "4" },
-                        { label: "Corner Kicks", val1: "6", val2: "3" },
-                        { label: "Yellow Cards", val1: "1", val2: "2" },
-                        { label: "Fouls Committed", val1: "9", val2: "11" }
-                    ],
-                    events: [
-                        { time: "78'", desc: "Substitution for Milan: Pulisic comes on for Okafor." },
-                        { time: "72'", desc: "⚽ GOAL! Arsenal 2-1 AC Milan (Bukayo Saka)." },
-                        { time: "58'", desc: "🟡 Yellow card shown to Fikayo Tomori (Milan)." },
-                        { time: "46'", desc: "Second half kicks off at Emirates Stadium." },
-                        { time: "34'", desc: "⚽ GOAL! AC Milan equalizes via Rafael Leão." },
-                        { time: "12'", desc: "⚽ GOAL! Arsenal opens scoring through Gabriel Jesus." }
-                    ]
-                },
-                highlights: {
-                    title: "TNT Sports 2 • Match Highlights Reel",
-                    desc: "Catch up on all goals, controversial VAR decisions, and post-match analysis from tonight's blockbuster UEFA fixtures.",
-                    timeline: [
-                        { time: "00:00 - 05:00", event: "Opening whistle and high-intensity early pressing from Arsenal." },
-                        { time: "12:00", event: "Gabriel Jesus clinical tap-in goal assist by Martin Ødegaard." },
-                        { time: "34:00", event: "Rafael Leão counter-attack equalizer past David Raya." },
-                        { time: "72:00", event: "Goal of the night: Bukayo Saka top-bins curler (2-1)." },
-                        { time: "FT", event: "Full-time whistle: Arsenal takes crucial 3 points home." }
-                    ]
-                }
-            },
-            willow2: {
-                title: "Willow 2 Live Match Center",
-                subtitle: "England tour of Pakistan • 1st Test, Day 3 (Multan)",
-                live: {
-                    teams: "England vs Pakistan",
-                    statusBadge: "Test Day 3 • Tea Break",
-                    statusColor: "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30",
-                    battingTeam: "England (1st Innings)",
-                    score: "412/6",
-                    overs: "98.4 Ov",
-                    runRate: "4.18",
-                    extras: "18 (b 4, lb 8, w 4, nb 2)",
-                    target: "Lead by 84 runs",
-                    batters: [
-                        { name: "Joe Root", runs: 142, balls: 210, fours: 14, sixes: 1, strikeRate: "67.61", status: "batting*" },
-                        { name: "Ben Stokes", runs: 56, balls: 72, fours: 7, sixes: 2, strikeRate: "77.77", status: "batting*" },
-                        { name: "Zak Crawley", runs: 88, balls: 115, fours: 12, sixes: 0, strikeRate: "76.52", status: "c Rizwan b Shaheen" },
-                        { name: "Ben Duckett", runs: 44, balls: 58, fours: 8, sixes: 0, strikeRate: "75.86", status: "lbw b Abrar" }
-                    ],
-                    yetToBat: ["Harry Brook", "Jamie Smith", "Chris Woakes", "Gus Atkinson", "Jack Leach", "Shoaib Bashir"],
-                    bowlers: [
-                        { name: "Shaheen Afridi", overs: 22.0, maidens: 3, runs: 94, wickets: 2, economy: "4.27" },
-                        { name: "Naseem Shah", overs: 20.0, maidens: 2, runs: 88, wickets: 1, economy: "4.40" },
-                        { name: "Abrar Ahmed", overs: 28.0, maidens: 1, runs: 124, wickets: 2, economy: "4.42" },
-                        { name: "Agha Salman", overs: 14.0, maidens: 1, runs: 62, wickets: 0, economy: "4.42" },
-                        { name: "Amer Jamal", overs: 14.4, maidens: 1, runs: 36, wickets: 1, economy: "2.45" }
-                    ]
-                },
-                highlights: {
-                    title: "Willow 2 • Test Match Highlights & Replays",
-                    desc: "Extended highlights of Day 2 and morning session masterclass by Joe Root and Zak Crawley in Multan.",
-                    timeline: [
-                        { time: "Session 1", event: "Crawley and Duckett quickfire opening stand of 100 runs." },
-                        { time: "Session 2", event: "Joe Root brings up his magnificent Test Century with a sweep shot." },
-                        { time: "Milestone", event: "Ben Stokes counter-attacks with consecutive sixes off Abrar Ahmed." }
-                    ]
-                }
-            }
-        };
+  <!-- Minimal Clean Footer -->
+  <footer class="border-t border-neutral-800/80 py-5 text-center text-xs text-neutral-500">
+    Clean standalone player template &bull; Ads, pop-unders, and tracking scripts removed.
+  </footer>
 
-        let currentActiveServer = 1;
-        let adShieldEnabled = true; 
-        let loaderTimeout = null;
+  <script>
+    // Extracted configuration variables from your source HTML
+    let currentConfig = {
+      fn: "playsza.st",
+      fid: "sony1c"
+    };
 
-        function hideLoader() {
-            clearTimeout(loaderTimeout);
-            const loader = document.getElementById('player-loader');
-            if (!loader || loader.style.display === 'none') return;
-            
-            loader.style.opacity = '0';
-            setTimeout(() => {
-                loader.style.display = 'none';
-            }, 200);
-        }
+    /**
+     * Show a non-blocking status message in the bottom-right corner
+     */
+    function showToast(message) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3000);
+    }
 
-        function showLoader() {
-            clearTimeout(loaderTimeout);
-            const loader = document.getElementById('player-loader');
-            loader.style.display = 'flex';
-            void loader.offsetWidth;
-            loader.style.opacity = '1';
+    /**
+     * Renders the extracted player iframe inside #player-mount
+     */
+    function mountPlayer(host, streamId) {
+      const mount = document.getElementById("player-mount");
+      const meta = document.getElementById("streamMeta");
 
-            loaderTimeout = setTimeout(() => {
-                hideLoader();
-            }, 1800);
-        }
+      // Sanitize basic input
+      const cleanHost = host.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+      const cleanId = streamId.trim();
 
-        function mountStreamFrame(url) {
-            const mount = document.getElementById('iframe-mount');
-            mount.innerHTML = '';
+      if (!cleanHost || !cleanId) {
+        showToast("Please enter both a valid host and stream ID.");
+        return;
+      }
 
-            const iframe = document.createElement('iframe');
-            iframe.id = 'stream';
-            iframe.src = url;
-            iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-            iframe.allowFullscreen = true;
-            iframe.scrolling = 'no';
-            iframe.loading = 'eager';
-            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      currentConfig = { fn: cleanHost, fid: cleanId };
+      meta.textContent = `Host: ${cleanHost} • Stream ID: ${cleanId}`;
 
-            if (adShieldEnabled) {
-                iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-presentation');
-            }
+      // Standard plays.js embed URL structure used by playsza.st
+      const embedUrl = `https://${cleanHost}/embedplayer/${encodeURIComponent(cleanId)}/1/960/540`;
 
-            iframe.onload = () => hideLoader();
-            iframe.onerror = () => hideLoader();
+      mount.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.src = embedUrl;
+      iframe.allowFullscreen = true;
+      iframe.setAttribute("allow", "autoplay; fullscreen; encrypted-media");
+      iframe.setAttribute("scrolling", "no");
+      iframe.title = `Live Stream - ${cleanId}`;
 
-            mount.appendChild(iframe);
-        }
+      mount.appendChild(iframe);
+    }
 
-        function toggleAdShield() {
-            adShieldEnabled = !adShieldEnabled;
-            const sw = document.getElementById('adshield-switch');
-            const knob = document.getElementById('adshield-knob');
-            const pill = document.getElementById('shield-status-pill');
-            const iconBox = document.getElementById('shield-icon-box');
-            const helperText = document.getElementById('shield-helper-text');
-            const btnLabel = document.getElementById('adshield-label');
+    /**
+     * Reloads the current stream iframe
+     */
+    function reloadPlayer() {
+      mountPlayer(currentConfig.fn, currentConfig.fid);
+      showToast("Reloading stream player...");
+    }
 
-            sw.setAttribute('aria-checked', adShieldEnabled ? 'true' : 'false');
+    /**
+     * Handles updating host / stream ID from the control bar
+     */
+    function handleCustomStream(event) {
+      event.preventDefault();
+      const hostVal = document.getElementById("hostInput").value;
+      const fidVal = document.getElementById("fidInput").value;
+      mountPlayer(hostVal, fidVal);
+      showToast(`Switched to ${fidVal} on ${hostVal}`);
+    }
 
-            if (adShieldEnabled) {
-                sw.classList.remove('bg-zinc-700');
-                sw.classList.add('bg-[#00ff6a]');
-                knob.classList.remove('translate-x-0', 'bg-white');
-                knob.classList.add('translate-x-6', 'bg-black');
-                
-                pill.innerText = 'ON';
-                pill.className = 'text-[10px] bg-[#00ff6a]/20 text-[#00ff6a] px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wide';
-                iconBox.className = 'w-10 h-10 rounded-xl bg-[#00ff6a]/15 border border-[#00ff6a]/30 text-[#00ff6a] flex items-center justify-center shrink-0 transition-colors';
-                helperText.innerHTML = 'Blocks annoying popups automatically. <span class="text-zinc-200 font-semibold">Turn OFF if a video refuses to play.</span>';
-                btnLabel.innerText = "Shield: ON";
-                showToast("Popup Blocker Turned ON");
-            } else {
-                sw.classList.remove('bg-[#00ff6a]');
-                sw.classList.add('bg-zinc-700');
-                knob.classList.remove('translate-x-6', 'bg-black');
-                knob.classList.add('translate-x-0', 'bg-white');
-                
-                pill.innerText = 'OFF';
-                pill.className = 'text-[10px] bg-zinc-700/60 text-zinc-300 px-2 py-0.5 rounded-full font-extrabold uppercase tracking-wide';
-                iconBox.className = 'w-10 h-10 rounded-xl bg-white/5 border border-white/10 text-zinc-400 flex items-center justify-center shrink-0 transition-colors';
-                helperText.innerHTML = 'Normal video mode active. <span class="text-zinc-200 font-semibold">Turn ON to block popups again.</span>';
-                btnLabel.innerText = "Shield: OFF";
-                showToast("Popup Blocker Turned OFF");
-            }
-
-            if (SERVERS[currentActiveServer]) {
-                showLoader();
-                mountStreamFrame(SERVERS[currentActiveServer]);
-            }
-        }
-
-        function setChannelMode(mode) {
-            currentChannelMode = mode;
-            const liveBtn = document.getElementById('mode-btn-live');
-            const hlBtn = document.getElementById('mode-btn-highlights');
-
-            if (mode === 'live') {
-                liveBtn.className = "px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#00ff6a] text-black transition-all";
-                hlBtn.className = "px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-all";
-                showToast("Switched to Live Match Score");
-            } else {
-                hlBtn.className = "px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider bg-[#00ff6a] text-black transition-all";
-                liveBtn.className = "px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 hover:text-white transition-all";
-                showToast("Switched to Highlights Mode");
-            }
-
-            renderActivePanel();
-        }
-
-        function renderActivePanel() {
-            const key = (currentActiveServer === 4) ? 'willow2' : 'tnt2';
-            const channel = CHANNEL_DATA[key];
-            
-            document.getElementById('scorecard-main-title').innerText = channel.title;
-            document.getElementById('scorecard-sub-title').innerText = channel.subtitle;
-
-            const container = document.getElementById('scoreboard-content');
-
-            if (currentChannelMode === 'highlights') {
-                // Render Highlights running mode
-                let timelineHtml = channel.highlights.timeline.map(t => `
-                    <div class="flex items-start gap-3 bg-white/5 border border-white/5 p-3 rounded-xl">
-                        <span class="text-xs font-mono font-bold text-[#00ff6a] bg-[#00ff6a]/10 px-2 py-0.5 rounded">${t.time}</span>
-                        <span class="text-xs text-zinc-200 font-medium">${t.event}</span>
-                    </div>
-                `).join('');
-
-                container.innerHTML = `
-                    <div class="bg-gradient-to-r from-amber-500/10 via-zinc-900/80 to-black/80 border border-amber-500/20 rounded-2xl p-4 sm:p-5 flex flex-col gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-[10px] bg-amber-500/20 text-amber-400 border border-amber-500/30 px-2 py-0.5 rounded font-extrabold uppercase">Highlights Replay Active</span>
-                            <span class="text-xs text-zinc-400 font-bold">${channel.highlights.title}</span>
-                        </div>
-                        <p class="text-xs text-zinc-300">${channel.highlights.desc}</p>
-                    </div>
-                    <div class="flex flex-col gap-2.5">
-                        <span class="text-xs font-black uppercase tracking-wider text-zinc-400 px-1">Running Timeline & Key Moments</span>
-                        ${timelineHtml}
-                    </div>
-                `;
-            } else {
-                // Render Live Score mode (Football for TNT Sports 2, Cricket for Willow 2)
-                if (key === 'tnt2') {
-                    let statsHtml = channel.live.keyStats.map(s => `
-                        <div class="flex items-center justify-between py-2 border-b border-white/5 text-xs">
-                            <span class="text-zinc-400">${s.val1}</span>
-                            <span class="font-bold text-white">${s.label}</span>
-                            <span class="text-zinc-400">${s.val2}</span>
-                        </div>
-                    `).join('');
-
-                    let eventsHtml = channel.live.events.map(e => `
-                        <div class="flex items-center gap-3 bg-white/5 border border-white/5 px-3 py-2.5 rounded-xl text-xs">
-                            <span class="font-mono font-bold text-[#00ff6a]">${e.time}</span>
-                            <span class="text-zinc-200">${e.desc}</span>
-                        </div>
-                    `).join('');
-
-                    container.innerHTML = `
-                        <div class="bg-gradient-to-r from-blue-600/20 via-zinc-900/80 to-black/80 border border-blue-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex flex-col gap-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-black uppercase text-zinc-400">${channel.live.teams}</span>
-                                    <span class="text-[10px] ${channel.live.statusColor} font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">${channel.live.statusBadge}</span>
-                                </div>
-                                <h3 class="text-lg sm:text-xl font-black text-white">${channel.live.summaryText}</h3>
-                            </div>
-                            <div class="bg-white/5 px-5 py-3 rounded-xl border border-white/5 text-center">
-                                <span class="text-3xl font-black text-white mono-font tracking-tight">${channel.live.scoreHeader}</span>
-                                <p class="text-[11px] text-zinc-400 mt-0.5">${channel.live.subScore}</p>
-                            </div>
-                        </div>
-
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div class="bg-white/[0.02] border border-white/10 rounded-2xl p-4 flex flex-col gap-2">
-                                <span class="text-xs font-black uppercase tracking-wider text-zinc-400">Match Statistics</span>
-                                <div class="flex flex-col mt-1">
-                                    ${statsHtml}
-                                </div>
-                            </div>
-
-                            <div class="bg-white/[0.02] border border-white/10 rounded-2xl p-4 flex flex-col gap-2">
-                                <span class="text-xs font-black uppercase tracking-wider text-zinc-400">Key Match Events</span>
-                                <div class="flex flex-col gap-2 mt-1">
-                                    ${eventsHtml}
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                } else {
-                    // Willow 2 Cricket Scorecard
-                    let battersHtml = channel.live.batters.map(b => `
-                        <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                            <td class="py-2.5 px-3 font-bold text-white flex items-center gap-1.5">
-                                <span>${b.name}</span>
-                                <span class="text-[10px] text-zinc-400 font-normal">(${b.status})</span>
-                            </td>
-                            <td class="py-2.5 px-2 text-right font-black text-white mono-font text-xs">${b.runs}</td>
-                            <td class="py-2.5 px-2 text-right text-zinc-400 mono-font text-xs">${b.balls}</td>
-                            <td class="py-2.5 px-2 text-right text-zinc-400 mono-font text-xs">${b.fours}</td>
-                            <td class="py-2.5 px-2 text-right text-zinc-400 mono-font text-xs">${b.sixes}</td>
-                            <td class="py-2.5 px-3 text-right text-[#00ff6a] mono-font font-bold text-xs">${b.strikeRate}</td>
-                        </tr>
-                    `).join('');
-
-                    let bowlersHtml = channel.live.bowlers.map(bo => `
-                        <tr class="border-b border-white/5 hover:bg-white/[0.02] transition-colors">
-                            <td class="py-2.5 px-3 font-bold text-white">${bo.name}</td>
-                            <td class="py-2.5 px-2 text-right text-zinc-300 mono-font text-xs">${bo.overs}</td>
-                            <td class="py-2.5 px-2 text-right text-zinc-400 mono-font text-xs">${bo.maidens}</td>
-                            <td class="py-2.5 px-2 text-right text-white mono-font text-xs">${bo.runs}</td>
-                            <td class="py-2.5 px-2 text-right font-black text-[#00ff6a] mono-font text-xs">${bo.wickets}</td>
-                            <td class="py-2.5 px-3 text-right text-zinc-400 mono-font text-xs">${bo.economy}</td>
-                        </tr>
-                    `).join('');
-
-                    let yetToBatHtml = channel.live.yetToBat.map(p => `<span class="bg-white/5 border border-white/10 px-2.5 py-1 rounded-lg text-zinc-300 text-xs font-semibold">${p}</span>`).join('');
-
-                    container.innerHTML = `
-                        <div class="bg-gradient-to-r from-black/80 via-zinc-900/80 to-black/80 border border-white/10 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div class="flex flex-col gap-1">
-                                <div class="flex items-center gap-2">
-                                    <span class="text-xs font-black uppercase text-zinc-400">${channel.live.teams}</span>
-                                    <span class="text-[10px] ${channel.live.statusColor} font-extrabold px-2 py-0.5 rounded uppercase tracking-wider">${channel.live.statusBadge}</span>
-                                </div>
-                                <h3 class="text-lg sm:text-xl font-black text-white">${channel.live.battingTeam}</h3>
-                            </div>
-                            <div class="flex items-center gap-4 bg-white/5 px-4 py-3 rounded-xl border border-white/5">
-                                <div class="flex flex-col text-right">
-                                    <span class="text-2xl sm:text-3xl font-black text-white mono-font tracking-tight">${channel.live.score}</span>
-                                    <span class="text-xs text-zinc-400 mono-font">${channel.live.overs} • RR: ${channel.live.runRate}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="bg-white/[0.02] border border-white/10 rounded-2xl overflow-hidden">
-                            <div class="bg-white/5 px-4 py-2.5 border-b border-white/10 flex items-center justify-between">
-                                <span class="text-xs font-black uppercase tracking-wider text-white">Batting Scorecard</span>
-                                <span class="text-[11px] text-zinc-400">Extras: ${channel.live.extras}</span>
-                            </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse text-xs">
-                                    <thead>
-                                        <tr class="border-b border-white/10 text-zinc-400 uppercase font-bold text-[10px]">
-                                            <th class="py-2 px-3">Batter</th>
-                                            <th class="py-2 px-2 text-right">R</th>
-                                            <th class="py-2 px-2 text-right">B</th>
-                                            <th class="py-2 px-2 text-right">4s</th>
-                                            <th class="py-2 px-2 text-right">6s</th>
-                                            <th class="py-2 px-3 text-right">SR</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>${battersHtml}</tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="bg-white/[0.02] border border-white/10 rounded-2xl overflow-hidden">
-                            <div class="bg-white/5 px-4 py-2.5 border-b border-white/10">
-                                <span class="text-xs font-black uppercase tracking-wider text-white">Bowling Figures</span>
-                            </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left border-collapse text-xs">
-                                    <thead>
-                                        <tr class="border-b border-white/10 text-zinc-400 uppercase font-bold text-[10px]">
-                                            <th class="py-2 px-3">Bowler</th>
-                                            <th class="py-2 px-2 text-right">O</th>
-                                            <th class="py-2 px-2 text-right">M</th>
-                                            <th class="py-2 px-2 text-right">R</th>
-                                            <th class="py-2 px-2 text-right">W</th>
-                                            <th class="py-2 px-3 text-right">Eco</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>${bowlersHtml}</tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="bg-white/[0.02] border border-white/10 rounded-2xl p-4 flex flex-col gap-2">
-                            <span class="text-[11px] font-black uppercase tracking-wider text-zinc-400">Yet to Bat</span>
-                            <div class="flex flex-wrap gap-1.5 mt-1">${yetToBatHtml}</div>
-                        </div>
-                    `;
-                }
-            }
-        }
-
-        function switchServer(index) {
-            currentActiveServer = index;
-            const customOverlay = document.getElementById('custom-setup-overlay');
-            const activeBadge = document.getElementById('active-server-badge');
-            const headerTag = document.getElementById('header-server-tag');
-            
-            showLoader();
-
-            for (let i = 1; i <= 4; i++) {
-                const btn = document.getElementById(`srv-btn-${i}`);
-                if (!btn) continue;
-                const dot = btn.querySelector('span > span');
-                
-                if (i === index) {
-                    btn.className = "py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-[#00ff6a] text-black text-center transition-all flex items-center justify-between shadow-lg shadow-[#00ff6a]/15";
-                    if (dot) dot.className = "w-2 h-2 rounded-full bg-black";
-                } else {
-                    btn.className = "py-3 px-3 rounded-xl text-xs font-bold uppercase tracking-wider bg-white/5 text-white/70 hover:bg-white/10 hover:text-white border border-white/5 text-center transition-all flex items-center justify-between";
-                    if (dot) dot.className = "w-2 h-2 rounded-full bg-zinc-500";
-                }
-            }
-
-            activeBadge.innerText = SERVER_NAMES[index] || `Server ${index}`;
-            headerTag.innerText = `SERVER ${index} ACTIVE`;
-
-            renderActivePanel();
-            showToast(`Switched to ${SERVER_NAMES[index]}`);
-
-            if (index === 3 && !SERVERS[3]) {
-                document.getElementById('iframe-mount').innerHTML = '';
-                customOverlay.classList.remove('hidden');
-                hideLoader();
-                showToast("Server 3: Setup Backup URL");
-            } else {
-                customOverlay.classList.add('hidden');
-                mountStreamFrame(SERVERS[index]);
-            }
-        }
-
-        function saveCustomServer() {
-            const inputField = document.getElementById('custom-url-input');
-            let urlVal = inputField.value.trim();
-
-            if (!urlVal) {
-                showToast("Please enter a valid URL");
-                return;
-            }
-
-            if (!/^https?:\/\//i.test(urlVal)) {
-                urlVal = 'https://' + urlVal;
-            }
-
-            SERVERS[3] = urlVal;
-            SERVER_NAMES[3] = "Server 3 (Custom)";
-            
-            const indicator = document.getElementById('srv3-indicator');
-            indicator.innerText = "Custom";
-            indicator.className = "text-[10px] text-[#00ff6a] font-bold";
-
-            switchServer(3);
-            inputField.value = '';
-        }
-
-        function resetCustomServer() {
-            const customOverlay = document.getElementById('custom-setup-overlay');
-            document.getElementById('iframe-mount').innerHTML = '';
-            customOverlay.classList.remove('hidden');
-            hideLoader();
-            showToast("Enter custom server link");
-        }
-
-        async function shareStream() {
-            const shareData = {
-                title: 'Prigames Sports Streaming Live',
-                text: 'Watch sports live with ultra-low latency on Prigames Sports!',
-                url: window.location.href
-            };
-
-            try {
-                if (navigator.share) {
-                    await navigator.share(shareData);
-                } else {
-                    const tempInput = document.createElement('input');
-                    document.body.appendChild(tempInput);
-                    tempInput.value = window.location.href;
-                    tempInput.select();
-                    document.execCommand('copy');
-                    document.body.removeChild(tempInput);
-                    showToast("Stream link copied to clipboard!");
-                }
-            } catch (err) {
-                showToast("Sharing cancelled or unavailable");
-            }
-        }
-
-        function refreshStream() {
-            if (currentActiveServer === 3 && !SERVERS[3]) {
-                showToast("No active link set for Server 3");
-                return;
-            }
-
-            showLoader();
-            mountStreamFrame(SERVERS[currentActiveServer]);
-            showToast("Reconnecting stream...");
-        }
-
-        function refreshLiveScorecard() {
-            renderActivePanel();
-            showToast("Scoreboard & highlights synchronized!");
-        }
-
-        function toggleFS() {
-            const container = document.getElementById('player-container');
-            if (!document.fullscreenElement) {
-                if (container.requestFullscreen) {
-                    container.requestFullscreen();
-                } else if (container.webkitRequestFullscreen) {
-                    container.webkitRequestFullscreen();
-                }
-            } else {
-                if (document.exitFullscreen) {
-                    document.exitFullscreen();
-                }
-            }
-        }
-
-        function toggleTheatre() {
-            const wrapper = document.getElementById('player-container');
-            wrapper.classList.toggle('theatre');
-            if (wrapper.classList.contains('theatre')) {
-                showToast("Theatre mode activated");
-            } else {
-                showToast("Standard view activated");
-            }
-        }
-
-        let toastTimer;
-        function showToast(msg) {
-            const toast = document.getElementById('toast');
-            const msgEl = document.getElementById('toast-msg');
-            msgEl.textContent = msg;
-            
-            toast.classList.remove('opacity-0', 'translate-y-6');
-            toast.classList.add('opacity-100', 'translate-y-0');
-            
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                toast.classList.add('opacity-0', 'translate-y-6');
-                toast.classList.remove('opacity-100', 'translate-y-0');
-            }, 2200);
-        }
-
-        // Boot Server 1 (TNT Sports 2) immediately on load and render its panel
-        window.addEventListener('DOMContentLoaded', () => {
-            showLoader();
-            renderActivePanel();
-            mountStreamFrame(SERVERS[1]);
-        });
-    </script>
+    // Initialize player on page load
+    window.addEventListener("DOMContentLoaded", () => {
+      mountPlayer(currentConfig.fn, currentConfig.fid);
+    });
+  </script>
 </body>
 </html>
