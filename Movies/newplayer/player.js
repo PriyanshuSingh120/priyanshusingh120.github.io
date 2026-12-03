@@ -13,7 +13,7 @@ const movieDatabase = {
     "panchayat-s5": {
   "title": "Panchayat - Season 5",
   "img": "https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg",
-  "year": "2020",
+  "year": "2026",
   "genre": "Comedy, Drama",
   "tmdb": "101352",
   "isSeries": true,
