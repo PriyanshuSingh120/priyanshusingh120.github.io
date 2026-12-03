@@ -1212,8 +1212,7 @@ const movieDatabase = {
     "raat-akeli-hai-the-bansal-murders": { "title": "Raat Akeli Hai - The Bansal Murders", "src": "https://short.icu/FYIdgZzZ7", "year": "2025", "img": "https://image.tmdb.org/t/p/w500/8EpDSwnjMBc9dmTPEYBF4Bixmwf.jpg" }
 };
 
-
-let currentActiveServer = 'abyss';
+let currentActiveServer = 'custom-0';
 let currentTmdbId = null;
 let currentIsSeries = false;
 let currentSeason = 1;
@@ -1313,43 +1312,65 @@ async function initPlayer() {
     const selectorArea = document.getElementById('episodeSelectorArea');
 
     if (switcher) switcher.style.display = 'none';
-    if (selectorArea) selectorArea.style.display = 'none';
+        // 1. Load custom servers (Supports both full servers array AND appending Server 2/3 to legacy entries)
+        const hasLegacyEpisodes = Array.isArray(movie.episodes) && movie.episodes.length > 0;
+        const hasLegacySingle = Boolean(movie.src);
 
-    activeServerList = [];
+        if (Array.isArray(movie.servers) && movie.servers.length > 0) {
+            // Check if legacy Server 1 exists separately and isn't already the first item in movie.servers
+            const firstCustomUrl = movie.servers[0].src || (movie.servers[0].episodes && movie.servers[0].episodes[0]);
+            const legacyPrimaryUrl = hasLegacyEpisodes ? movie.episodes[0] : movie.src;
 
-    // ================================================================
-    // SCENARIO 1: Movie/Series is in movieDatabase (Abyss Priority)
-    // ================================================================
-    if (movieId && typeof movieDatabase !== 'undefined' && movieDatabase[movieId]) {
-        const movie = movieDatabase[movieId];
-        currentIsSeries = movie.isSeries || false;
-        currentTmdbId = movie.tmdb || null;
+            if (legacyPrimaryUrl && firstCustomUrl && legacyPrimaryUrl !== firstCustomUrl) {
+                activeServerList.push({
+                    id: 'custom-legacy',
+                    name: 'Server 1 (Main)',
+                    icon: 'fas fa-play',
+                    isCustom: true,
+                    src: movie.src || "",
+                    episodes: hasLegacyEpisodes ? movie.episodes : [],
+                    url: legacyPrimaryUrl
+                });
+            }
 
-        updatePageAndDisplayTitle(movie.title);
+            movie.servers.forEach((srv, idx) => {
+                const srvEpisodes = Array.isArray(srv.episodes) ? srv.episodes : [];
+                const srvSrc = srv.src || "";
+                const initialUrl = srvEpisodes.length > 0 ? srvEpisodes[0] : srvSrc;
 
-        const hasAbyssEpisodes = movie.episodes && movie.episodes.length > 0;
-        const hasAbyssSingle = Boolean(movie.src);
-        const hasAbyss = hasAbyssEpisodes || hasAbyssSingle;
-
-        // PRIORITY 1: Push Abyss to Slot 1
-        if (hasAbyss) {
+                if (initialUrl) {
+                    const slotNum = activeServerList.length + 1;
+                    activeServerList.push({
+                        id: `custom-${idx}`,
+                        name: srv.name || (slotNum === 1 ? 'Server 1 (Main)' : `Server ${slotNum}`),
+                        icon: slotNum === 1 ? 'fas fa-play' : 'fas fa-hdd',
+                        isCustom: true,
+                        src: srvSrc,
+                        episodes: srvEpisodes,
+                        url: initialUrl
+                    });
+                }
+            });
+        } else if (hasLegacyEpisodes || hasLegacySingle) {
             activeServerList.push({
-                id: 'abyss',
-                name: 'Abyss (Main)',
+                id: 'custom-0',
+                name: 'Server 1 (Main)',
                 icon: 'fas fa-play',
-                isAbyss: true,
-                url: hasAbyssEpisodes ? movie.episodes[0] : movie.src
+                isCustom: true,
+                src: movie.src || "",
+                episodes: hasLegacyEpisodes ? movie.episodes : [],
+                url: hasLegacyEpisodes ? movie.episodes[0] : movie.src
             });
         }
 
-        // Add external providers as backups if TMDB ID exists
+        // 2. Append external TMDB providers as additional backup servers if TMDB ID exists
         if (currentTmdbId) {
             STREAM_PROVIDERS.forEach(prov => {
                 activeServerList.push({
                     id: prov.id,
                     name: prov.name,
                     icon: prov.icon,
-                    isAbyss: false,
+                    isCustom: false,
                     getUrl: prov.getUrl,
                     url: prov.getUrl(currentTmdbId, currentIsSeries, 1, 1)
                 });
@@ -1358,22 +1379,16 @@ async function initPlayer() {
 
         buildServerButtons();
 
-        // Lock in Abyss as the active player immediately
-        if (hasAbyss) {
-            currentActiveServer = 'abyss';
-            player.src = activeServerList[0].url;
-            setActiveButtonUI('abyss');
+        // 3. Start playback on the first available server (Server 1 / Custom priority)
+        if (activeServerList.length > 0) {
+            const firstServer = activeServerList[0];
+            currentActiveServer = firstServer.id;
+            player.src = firstServer.url;
+            setActiveButtonUI(firstServer.id);
 
-            if (hasAbyssEpisodes) {
-                setupAbyssEpisodes(movie);
-            }
-        } else if (activeServerList.length > 0) {
-            // In database, but no Abyss links -> Fallback to Server 1 of externals
-            currentActiveServer = activeServerList[0].id;
-            player.src = activeServerList[0].url;
-            setActiveButtonUI(currentActiveServer);
-
-            if (currentIsSeries) {
+            if (firstServer.isCustom && firstServer.episodes.length > 0) {
+                setupCustomEpisodes(firstServer.episodes);
+            } else if (!firstServer.isCustom && currentIsSeries && currentTmdbId) {
                 setupExternalEpisodes(currentTmdbId);
             }
         }
@@ -1382,7 +1397,7 @@ async function initPlayer() {
         generateRecommendations(movieId);
     } 
     // ================================================================
-    // SCENARIO 2: External Search / TMDB ID only (No Abyss DB entry)
+    // SCENARIO 2: External Search / TMDB ID only (No DB entry)
     // ================================================================
     else if (tmdbId) {
         const title = decodeURIComponent(urlParams.get('title') || "Now Playing");
@@ -1396,7 +1411,7 @@ async function initPlayer() {
                 id: prov.id,
                 name: prov.name,
                 icon: prov.icon,
-                isAbyss: false,
+                isCustom: false,
                 getUrl: prov.getUrl,
                 url: prov.getUrl(tmdbId, currentIsSeries, 1, 1)
             });
@@ -1456,21 +1471,23 @@ function switchServer(serverId) {
     currentActiveServer = serverId;
     setActiveButtonUI(serverId);
 
-    // If switching back to Abyss
-    if (target.isAbyss) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const movieId = urlParams.get('id');
-        const movie = movieDatabase[movieId];
-
-        if (movie.episodes && movie.episodes.length > 0) {
-            setupAbyssEpisodes(movie);
-            player.src = movie.episodes[currentEpisode - 1] || movie.episodes[0];
+    // If switching to any Custom Server (Server 1, Server 2, Server 3, etc.)
+    if (target.isCustom) {
+        if (target.episodes && target.episodes.length > 0) {
+            // Clamp episode index if Server 2 has fewer episodes than currentEpisode
+            if (currentEpisode > target.episodes.length) {
+                currentEpisode = 1;
+            }
+            setupCustomEpisodes(target.episodes);
+            const epUrl = target.episodes[currentEpisode - 1] || target.episodes[0];
+            target.url = epUrl;
+            player.src = epUrl;
         } else {
-            player.src = movie.src;
+            player.src = target.src;
             if (selectorArea) selectorArea.style.display = 'none';
         }
     } 
-    // If switching to an external provider (VidLink, 2Embed, etc.)
+    // If switching to an external TMDB provider (VidLink, 2Embed, etc.)
     else {
         const newUrl = target.getUrl(currentTmdbId, currentIsSeries, currentSeason, currentEpisode);
         target.url = newUrl;
@@ -1492,20 +1509,20 @@ function setActiveButtonUI(serverId) {
 }
 
 /**
- * Loads Abyss series episodes into the dropdown directly from movieDatabase
+ * Loads custom server episodes into the dropdown directly from movieDatabase
  */
-function setupAbyssEpisodes(movie) {
+function setupCustomEpisodes(episodesList) {
     const selectorArea = document.getElementById('episodeSelectorArea');
     const seasonSelect = document.getElementById('seasonDropdown');
     const episodeSelect = document.getElementById('episodeDropdown');
 
-    if (movie.episodes && movie.episodes.length > 0) {
+    if (episodesList && episodesList.length > 0) {
         if (selectorArea) selectorArea.style.display = 'flex';
-        if (seasonSelect) seasonSelect.style.display = 'none'; // Abyss uses 1 flat list
+        if (seasonSelect) seasonSelect.style.display = 'none'; // Custom DB entries are per-season
         
         if (episodeSelect) {
             episodeSelect.innerHTML = "";
-            movie.episodes.forEach((url, i) => {
+            episodesList.forEach((url, i) => {
                 let opt = document.createElement('option');
                 opt.value = i + 1;
                 opt.innerText = `Episode ${i + 1}`;
@@ -1591,18 +1608,15 @@ function onEpisodeChange(val) {
 
     const activeServer = activeServerList.find(s => s.id === currentActiveServer);
 
-    // If currently on Abyss
-    if (activeServer && activeServer.isAbyss) {
-        const urlParams = new URLSearchParams(window.location.search);
-        const movieId = urlParams.get('id');
-        const movie = movieDatabase[movieId];
-        if (movie.episodes && movie.episodes[currentEpisode - 1]) {
-            const epUrl = movie.episodes[currentEpisode - 1];
+    // If currently on a Custom Server (Server 1, Server 2, etc.)
+    if (activeServer && activeServer.isCustom) {
+        if (activeServer.episodes && activeServer.episodes[currentEpisode - 1]) {
+            const epUrl = activeServer.episodes[currentEpisode - 1];
             activeServer.url = epUrl;
             player.src = epUrl;
         }
     } 
-    // If currently on an External Server
+    // If currently on an External TMDB Server
     else if (activeServer && activeServer.getUrl) {
         const updatedUrl = activeServer.getUrl(currentTmdbId, currentIsSeries, currentSeason, currentEpisode);
         activeServer.url = updatedUrl;
@@ -1655,9 +1669,10 @@ function generateRecommendations(currentId) {
 
     shuffled.forEach(k => {
         const item = movieDatabase[k];
+        const isTv = Boolean(item.isSeries || item.type === 'series' || (item.episodes && item.episodes.length > 0));
         const card = document.createElement('a');
         const finalHref = item.tmdb 
-            ? `player.html?id=${k}&tmdb=${item.tmdb}&type=${item.isSeries ? 'series' : 'movie'}` 
+            ? `player.html?id=${k}&tmdb=${item.tmdb}&type=${isTv ? 'series' : 'movie'}` 
             : `player.html?id=${k}`;
         card.href = finalHref;
         card.className = 'movie-link';
