@@ -1333,6 +1333,20 @@ async function initPlayer() {
     const selectorArea = document.getElementById('episodeSelectorArea');
 
     if (switcher) switcher.style.display = 'none';
+    if (selectorArea) selectorArea.style.display = 'none';
+
+    activeServerList = [];
+
+    // ================================================================
+    // SCENARIO 1: Movie/Series is in movieDatabase (Custom Priority)
+    // ================================================================
+    if (movieId && typeof movieDatabase !== 'undefined' && movieDatabase[movieId]) {
+        const movie = movieDatabase[movieId];
+        currentIsSeries = Boolean(movie.isSeries || movie.type === 'series' || (movie.episodes && movie.episodes.length > 0));
+        currentTmdbId = movie.tmdb || null;
+
+        updatePageAndDisplayTitle(movie.title);
+
         // 1. Load custom servers (Supports both full servers array AND appending Server 2/3 to legacy entries)
         const hasLegacyEpisodes = Array.isArray(movie.episodes) && movie.episodes.length > 0;
         const hasLegacySingle = Boolean(movie.src);
