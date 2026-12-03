@@ -30,6 +30,7 @@ const movieDatabase = {
   ]
 },
     "panchayat-s5": {
+  "t"panchayat-s5": {
   "title": "Panchayat - Season 5",
   "img": "https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg",
   "year": "2020",
@@ -45,6 +46,25 @@ const movieDatabase = {
     "https://player.abyssplayer.com/OWpvZmbkh",
     "https://player.abyssplayer.com/R1uyy4Vl2",
     "https://player.abyssplayer.com/RzrWZDT4v"
+  ],
+  "servers": [
+    {
+      "name": "Server 1",
+      "episodes": [
+        "https://player.abyssplayer.com/XNNNQvkUm",
+        "https://player.abyssplayer.com/S3JehlD4g",
+        "https://player.abyssplayer.com/et-bw7Uxe",
+        "https://player.abyssplayer.com/VDHLZjRCp",
+        "https://player.abyssplayer.com/ZUWUmphw-",
+        "https://player.abyssplayer.com/OWpvZmbkh",
+        "https://player.abyssplayer.com/R1uyy4Vl2",
+        "https://player.abyssplayer.com/RzrWZDT4v"
+      ]
+    },
+    {
+      "name": "Server 2",
+      "src": "https://hdplay4u.tv/series/tt12004706/s-05/ep-01"
+    }
   ]
 },
     "drishyam-the-conclusion": {
