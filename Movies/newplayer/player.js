@@ -30,7 +30,6 @@ const movieDatabase = {
   ]
 },
     "panchayat-s5": {
-  "t"panchayat-s5": {
   "title": "Panchayat - Season 5",
   "img": "https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg",
   "year": "2020",
