@@ -9,6 +9,45 @@ const movieDatabase = {
         "tmdb": "1399",
         "episodes": ["https://short.icu/iCoJ7LxST","https://short.icu/HDBdhe2r2","https://short.icu/KFfmh0oAX","https://short.icu/FPNbWnfQI","https://short.icu/nki1MkRAB6","https://short.icu/rsTXTuU1Qt","https://short.icu/jQ-ai9T6K","https://short.icu/yL89Eg2QV","https://short.icu/-RaIXDOaz","https://short.icu/KtwsCC_iV"]
     },
+
+    "panchayat-s5": {
+  "title": "Panchayat - Season 5",
+  "img": "https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg",
+  "year": "2020",
+  "genre": "Comedy, Drama",
+  "tmdb": "101352",
+  "isSeries": true,
+  "episodes": [
+    "https://player.abyssplayer.com/XNNNQvkUm",
+    "https://player.abyssplayer.com/S3JehlD4g",
+    "https://player.abyssplayer.com/et-bw7Uxe",
+    "https://player.abyssplayer.com/VDHLZjRCp",
+    "https://player.abyssplayer.com/ZUWUmphw-",
+    "https://player.abyssplayer.com/OWpvZmbkh",
+    "https://player.abyssplayer.com/R1uyy4Vl2",
+    "https://player.abyssplayer.com/RzrWZDT4v"
+  ],
+  "servers": [
+    {
+      "name": "Server 1",
+      "episodes": [
+        "https://player.abyssplayer.com/XNNNQvkUm",
+        "https://player.abyssplayer.com/S3JehlD4g",
+        "https://player.abyssplayer.com/et-bw7Uxe",
+        "https://player.abyssplayer.com/VDHLZjRCp",
+        "https://player.abyssplayer.com/ZUWUmphw-",
+        "https://player.abyssplayer.com/OWpvZmbkh",
+        "https://player.abyssplayer.com/R1uyy4Vl2",
+        "https://player.abyssplayer.com/RzrWZDT4v"
+      ]
+    },
+    {
+      "name": "Server 2",
+      "src": "https://hdplay4u.tv/series/tt12004706/s-05/ep-01"
+    }
+  ]
+},
+    
     "house-of-the-dragon-s1": {
   "title": "House of the Dragon - Season 1",
   "img": "https://image.tmdb.org/t/p/w500/lx6hsqWXq4aVrXPjCqnMHFrGL5u.jpg",
