@@ -10,6 +10,26 @@ const movieDatabase = {
         "episodes": ["https://short.icu/iCoJ7LxST","https://short.icu/HDBdhe2r2","https://short.icu/KFfmh0oAX","https://short.icu/FPNbWnfQI","https://short.icu/nki1MkRAB6","https://short.icu/rsTXTuU1Qt","https://short.icu/jQ-ai9T6K","https://short.icu/yL89Eg2QV","https://short.icu/-RaIXDOaz","https://short.icu/KtwsCC_iV"]
     },
 
+    "scene": {
+  "title": "Scene",
+  "img": "https://image.tmdb.org/t/p/w500/kfc4w3OX8QsFm8f9MPUdmGheNl3.jpg",
+  "year": "2026",
+  "genre": "Comedy, Romance, Crime, Action",
+  "tmdb": "1402181",
+  "isSeries": false,
+  "src": "https://player.abyssplayer.com/hVn6-dPl9",
+  "servers": [
+    {
+      "name": "Server 1",
+      "src": "https://player.abyssplayer.com/hVn6-dPl9"
+    },
+    {
+      "name": "Server 2",
+      "src": "https://hdplay4u.tv/watch/tt38192494"
+    }
+  ]
+},
+
     "panchayat-s5": {
   "title": "Panchayat - Season 5",
   "img": "https://image.tmdb.org/t/p/w500/pQmbRD8wVgKCzlZr3Lztg1IDLAR.jpg",
