@@ -1,5 +1,5 @@
-// Name and version for caching
-const CACHE_NAME = 'prigames-cache-v1';
+// Name and version for caching (bumped to v2 to reset old cache)
+const CACHE_NAME = 'prigames-cache-v2';
 
 // Key files to pre-cache for immediate offline access
 const ASSETS_TO_CACHE = [
@@ -76,5 +76,45 @@ self.addEventListener('fetch', (event) => {
           }
         });
     })
+  );
+});
+// Fetch Event: Network-First, fallback to Cache when offline
+self.addEventListener('fetch', (event) => {
+  // Don't intercept analytics, google ads, or non-GET requests
+  const url = event.request.url;
+  if (
+    event.request.method !== 'GET' ||
+    url.includes('google-analytics') ||
+    url.includes('googletagmanager') ||
+    url.includes('pagead2')
+  ) {
+    return;
+  }
+
+  event.respondWith(
+    // 1. Always try the network first so updates appear immediately
+    fetch(event.request)
+      .then((networkResponse) => {
+        // Save a fresh copy into the cache if the response is valid
+        if (networkResponse && networkResponse.status === 200 && networkResponse.type === 'basic') {
+          const responseToCache = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => {
+            cache.put(event.request, responseToCache);
+          });
+        }
+        return networkResponse;
+      })
+      .catch(() => {
+        // 2. Network failed (user is offline) -> fallback to Cache
+        return caches.match(event.request).then((cachedResponse) => {
+          if (cachedResponse) {
+            return cachedResponse;
+          }
+          // If navigating to an HTML page that wasn't cached yet, serve index.html
+          if (event.request.headers.get('accept')?.includes('text/html')) {
+            return caches.match('./index.html');
+          }
+        });
+      })
   );
 });
