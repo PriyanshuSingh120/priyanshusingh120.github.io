@@ -25,7 +25,7 @@ const movieDatabase = {
     },
     {
       "name": "Server 2",
-      "src": "https://hdplay4u.tv/watch/tt38192494"
+      "src": "https://playdrive.vip/e/AQJGxW4AABdA_A"
     }
   ]
 },
