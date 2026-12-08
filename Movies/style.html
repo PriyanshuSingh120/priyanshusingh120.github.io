@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>CineView Admin Pro | Abyss & Telegram</title>
+    <title>CineView Admin Pro | Multi-Server & Integrated Player</title>
     <script src="https://js.puter.com/v2/"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -12,7 +12,7 @@
         .custom-scroll::-webkit-scrollbar { height: 4px; width: 4px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
         input, select, textarea { background: #0f172a !important; border: 1px solid #1e293b !important; color: white !important; }
-        input:focus { border-color: #3b82f6 !important; ring: 1px #3b82f6; }
+        input:focus, textarea:focus { border-color: #3b82f6 !important; outline: none; }
         
         .folder-card { border-left: 4px solid #fbbf24; background: rgba(251, 191, 36, 0.1) !important; }
         .file-card { border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.1) !important; }
@@ -30,12 +30,41 @@
 
 <div id="toast" class="bg-blue-600 text-white tracking-widest">Notification</div>
 
-<div class="max-w-5xl mx-auto space-y-6">
+<div class="max-w-6xl mx-auto space-y-6">
     <!-- Header Section -->
     <div class="flex flex-col md:flex-row justify-between items-center gap-4">
         <div>
             <h1 class="text-4xl font-black italic text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-indigo-500 tracking-tighter">CINEVIEW PRO</h1>
-            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Media Manager</p>
+            <p class="text-slate-500 text-[10px] font-bold uppercase tracking-widest">Master Admin • Multi-Server & Integrated Player Manager</p>
+        </div>
+
+        <!-- Upload Status Switcher (First Time vs Already Uploaded) -->
+        <div class="flex bg-slate-900 p-1.5 rounded-2xl border border-slate-800 gap-1">
+            <button id="modeFirstBtn" onclick="setUploadMode('first')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all">
+                🆕 First Time Upload
+            </button>
+            <button id="modeExistingBtn" onclick="setUploadMode('existing')" class="px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all">
+                ➕ Already Uploaded (Add Server)
+            </button>
+        </div>
+    </div>
+
+    <!-- Already Uploaded Banner / Quick JS Loader -->
+    <div id="existingModeBanner" class="hidden glass-card rounded-3xl p-5 border border-amber-500/30 space-y-3">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+            <div>
+                <h3 class="text-xs font-black text-amber-400 uppercase tracking-widest">⚡ Add New Server to Already Uploaded Title</h3>
+                <p class="text-[11px] text-slate-400">Select the movie/series below OR paste its existing JS block to auto-detect the next server number.</p>
+            </div>
+            <button onclick="document.getElementById('jsPasteDrawer').classList.toggle('hidden')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 px-3 py-1.5 rounded-xl text-[10px] font-black uppercase">
+                📋 Paste Existing JS (Optional)
+            </button>
+        </div>
+        <div id="jsPasteDrawer" class="hidden space-y-2 pt-2 border-t border-slate-800">
+            <textarea id="importJSInput" rows="3" placeholder='Paste existing "slug": { ... } from player.js to merge new server automatically...' class="w-full p-3 rounded-xl text-xs font-mono"></textarea>
+            <button onclick="parseExistingJS()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider">
+                Merge Into Editor
+            </button>
         </div>
     </div>
 
@@ -67,16 +96,33 @@
                         <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Abyss Library</h3>
                         <button id="abyssBack" onclick="fetchAbyss(null)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
                     </div>
-                    <button onclick="fetchAbyss(currentFolderId)" class="text-[10px] text-blue-500 font-bold uppercase hover:underline">Refresh</button>
+                    <div class="flex items-center gap-3">
+                        <span id="targetServerBadge" class="text-[9px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Target: Server 1</span>
+                        <button onclick="fetchAbyss(currentFolderId)" class="text-[10px] text-blue-500 font-bold uppercase hover:underline">Refresh</button>
+                    </div>
                 </div>
                 <div id="abyssList" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[110px]">
                     <p class="text-slate-700 text-[10px] italic">Accessing resources...</p>
                 </div>
                 <div id="pathLabel" class="text-[9px] text-slate-500 mt-2 uppercase tracking-tighter italic font-bold">Location: Root</div>
             </div>
+
+            <!-- Quick Iframe / Embed Code Extractor -->
+            <div class="glass-card rounded-3xl p-6 space-y-3 border border-indigo-500/20">
+                <div class="flex justify-between items-center">
+                    <label class="text-[10px] font-black text-indigo-400 uppercase tracking-widest">⚡ Quick Iframe / Embed Extractor</label>
+                    <span class="text-[9px] text-slate-500 font-bold">Auto-extracts src="..." from &lt;div&gt;/&lt;iframe&gt;</span>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="rawEmbedInput" placeholder='Paste <div...><iframe src="https://hdplay4u.tv/..."> or raw URL...' class="flex-grow p-3 rounded-xl text-xs font-mono">
+                    <button onclick="injectQuickEmbed()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
+                        + Add to Server
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <!-- Right Column: Meta Form -->
+        <!-- Right Column: Meta & Multi-Server Form -->
         <div class="glass-card rounded-3xl p-6 space-y-4">
             <div class="grid grid-cols-2 gap-4">
                 <div class="col-span-2">
@@ -93,31 +139,71 @@
                 </div>
             </div>
 
-            <!-- Genre Field -->
-            <div>
-                <label class="text-[10px] font-bold text-slate-500 uppercase">Genres (Comma separated)</label>
-                <input type="text" id="mGenre" placeholder="Action, Animated, Sci-Fi" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-            </div>
-
-            <!-- Movie Box -->
-            <div id="movieBox">
-                <label class="text-[10px] font-bold text-slate-500 uppercase">Embed Link (Abyss)</label>
-                <input type="text" id="mSrc" placeholder="Link appears here on click..." oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
-            </div>
-
-            <!-- Series Box -->
-            <div id="seriesBox" class="hidden">
-                <div class="flex justify-between items-center mb-1">
-                    <label class="text-[10px] font-bold text-slate-500 uppercase">Episode Links</label>
-                    <button onclick="clearEps()" class="text-[8px] text-red-500 font-bold uppercase">Clear List</button>
+            <!-- Genre & Poster (Hidden in Already Uploaded mode unless pasted) -->
+            <div id="firstTimeMetaFields" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 uppercase">Genres (Comma separated)</label>
+                    <input type="text" id="mGenre" placeholder="Action, Animated, Sci-Fi" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
                 </div>
-                <textarea id="mEpisodes" rows="4" oninput="updateOutputs()" placeholder="Episodes will append here line-by-line..." class="w-full p-3 rounded-xl text-xs outline-none font-mono"></textarea>
-            </div>
-
-            <div class="grid grid-cols-1 gap-4">
                 <div>
                     <label class="text-[10px] font-bold text-slate-500 uppercase">Poster URL</label>
                     <input type="text" id="mImg" oninput="updateOutputs()" class="w-full p-3 rounded-xl text-sm outline-none">
+                </div>
+            </div>
+
+            <!-- MULTI-SERVER SECTION -->
+            <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-4">
+                <!-- Server Tabs + Add Button -->
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div id="serverTabs" class="flex flex-wrap gap-1.5">
+                        <!-- Server tabs generated dynamically -->
+                    </div>
+                    <button onclick="addServer()" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-400 border border-emerald-500/30 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase">
+                        + Add Server
+                    </button>
+                </div>
+
+                <!-- Server Name & Player Mode Selector -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                    <div>
+                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Server Label</label>
+                        <input type="text" id="activeServerName" oninput="renameActiveServer(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="text-[9px] font-bold text-slate-500 uppercase block mb-1">Player Type (For this Server)</label>
+                        <select id="activeServerMode" onchange="changeServerMode(this.value)" class="w-full p-2.5 rounded-xl text-xs font-bold cursor-pointer">
+                            <option value="single">🎬 Direct Single Player (Integrated / Movie)</option>
+                            <option value="episodes">📺 Episode-Wise List (Separate Ep Links)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Single / Integrated Player Box -->
+                <div id="singlePlayerBox">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">
+                            Direct Embed URL / &lt;iframe&gt; for <span class="activeServerLabel text-blue-400">Server 1</span>
+                        </label>
+                        <span class="text-[9px] text-emerald-400 font-bold">No external Ep dropdown needed</span>
+                    </div>
+                    <input type="text" id="mSrc" placeholder='Paste https://hdplay4u.tv/... or full <div><iframe>...</iframe></div>' oninput="handleSingleLinkInput(this.value)" class="w-full p-3 rounded-xl text-xs font-mono">
+                </div>
+
+                <!-- Episode-Wise Box -->
+                <div id="episodeListBox" class="hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="text-[10px] font-bold text-slate-400 uppercase">
+                            Episode Links for <span class="activeServerLabel text-blue-400">Server 1</span> (1 per line)
+                        </label>
+                        <button onclick="clearEps()" class="text-[9px] text-red-500 font-bold uppercase">Clear List</button>
+                    </div>
+                    <textarea id="mEpisodes" rows="4" oninput="handleEpisodeLinksInput(this.value)" placeholder="Paste episode URLs or <iframe> codes line-by-line..." class="w-full p-3 rounded-xl text-xs outline-none font-mono"></textarea>
+                </div>
+
+                <div class="flex justify-end">
+                    <button id="removeServerBtn" onclick="removeActiveServer()" class="hidden text-[10px] text-red-400 hover:text-red-300 font-bold uppercase">
+                        🗑️ Delete This Server
+                    </button>
                 </div>
             </div>
             
@@ -133,12 +219,18 @@
     <!-- Codes Output Area -->
     <div class="glass-card rounded-3xl p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
         <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block tracking-widest">JavaScript Data Object</label>
-            <textarea id="outJS" rows="8" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-blue-400 outline-none" onclick="this.select()"></textarea>
+            <div class="flex justify-between items-center mb-2">
+                <label id="outJSLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">JavaScript Data Object (Full Entry)</label>
+                <button onclick="copyText('outJS')" class="text-[10px] text-blue-400 font-bold uppercase hover:underline">Copy JS</button>
+            </div>
+            <textarea id="outJS" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-blue-400 outline-none" onclick="this.select()"></textarea>
         </div>
         <div>
-            <label class="text-[10px] font-bold text-slate-500 uppercase mb-2 block tracking-widest">HTML Player Snippet</label>
-            <textarea id="outHTML" rows="8" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-indigo-400 outline-none" onclick="this.select()"></textarea>
+            <div class="flex justify-between items-center mb-2">
+                <label id="outHTMLLabel" class="text-[10px] font-bold text-slate-500 uppercase tracking-widest">HTML Card Snippet</label>
+                <button onclick="copyText('outHTML')" class="text-[10px] text-indigo-400 font-bold uppercase hover:underline">Copy HTML</button>
+            </div>
+            <textarea id="outHTML" rows="11" readonly class="w-full p-4 rounded-2xl text-[10px] font-mono text-indigo-400 outline-none" onclick="this.select()"></textarea>
         </div>
     </div>
 </div>
@@ -153,7 +245,6 @@ const TG_TOKEN = '7287243554:AAHa43wD_V2roGLep1aQgKHn0vqXHYlFp-M';
 const TG_CHAT = '-1003605866054';
 const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
 
-// TMDB Genre Mapping - Animation labeled as "Animated"
 const GENRE_MAP = {
     28: "Action", 12: "Adventure", 16: "Animated", 35: "Comedy", 80: "Crime", 
     99: "Documentary", 18: "Drama", 10751: "Family", 14: "Fantasy", 36: "History", 
@@ -167,8 +258,20 @@ let currentSeasons = [];
 let selectedMovie = null;
 let currentFolderId = null;
 
+// 'first' = First Time Upload | 'existing' = Already Uploaded (Add Server 2/3)
+let uploadMode = 'first';
+let hasLoadedFullExistingObj = false;
+
+// Each server holds: { name: "Server 1", mode: "single" | "episodes", src: "", episodes: [] }
+let servers = [
+    { name: "Server 1", mode: "single", src: "", episodes: [] }
+];
+let activeServerIndex = 0;
+
 window.onload = () => {
+    renderServerTabs();
     fetchAbyss();
+    updateOutputs();
 };
 
 function showToast(msg, color = "bg-blue-600") {
@@ -179,18 +282,256 @@ function showToast(msg, color = "bg-blue-600") {
     setTimeout(() => { toast.style.display = 'none'; }, 3000);
 }
 
+function copyText(id) {
+    const el = document.getElementById(id);
+    el.select();
+    navigator.clipboard.writeText(el.value);
+    showToast("Copied to Clipboard!", "bg-emerald-600");
+}
+
+/**
+ * Switch between First Time Upload & Already Uploaded (Add Server)
+ */
+function setUploadMode(mode) {
+    uploadMode = mode;
+    const isExisting = mode === 'existing';
+
+    document.getElementById('modeFirstBtn').className = isExisting
+        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all"
+        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-blue-600 text-white transition-all";
+
+    document.getElementById('modeExistingBtn').className = isExisting
+        ? "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 transition-all"
+        : "px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-wider text-slate-400 hover:text-white transition-all";
+
+    document.getElementById('existingModeBanner').classList.toggle('hidden', !isExisting);
+    document.getElementById('firstTimeMetaFields').classList.toggle('hidden', isExisting && !hasLoadedFullExistingObj);
+
+    // If switching to existing mode and Server 1 is empty, default label to Server 2
+    if (isExisting && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
+        servers[0].name = "Server 2";
+        renderServerTabs();
+    } else if (!isExisting && servers.length === 1 && servers[0].name === "Server 2") {
+        servers[0].name = "Server 1";
+        renderServerTabs();
+    }
+
+    updateOutputs();
+}
+
+/**
+ * Extract clean URL if user pastes full <iframe> or <div> wrapper
+ */
+function extractCleanUrl(raw) {
+    if (!raw) return "";
+    const trimmed = raw.trim();
+    const iframeMatch = trimmed.match(/<iframe[^>]+src=["']([^"']+)["']/i);
+    if (iframeMatch && iframeMatch[1]) {
+        return iframeMatch[1].trim();
+    }
+    return trimmed;
+}
+
+/**
+ * Multi-Server Management
+ */
+function renderServerTabs() {
+    const container = document.getElementById('serverTabs');
+    container.innerHTML = '';
+
+    servers.forEach((srv, idx) => {
+        const btn = document.createElement('button');
+        const isActive = idx === activeServerIndex;
+        btn.className = `px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
+            isActive 
+            ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/40' 
+            : 'bg-slate-800 text-slate-400 hover:text-white'
+        }`;
+        const badge = srv.mode === 'episodes' ? '📺' : '🎬';
+        btn.innerText = `${badge} ${srv.name}`;
+        btn.onclick = () => switchServer(idx);
+        container.appendChild(btn);
+    });
+
+    const current = servers[activeServerIndex];
+    document.getElementById('activeServerName').value = current.name;
+    document.getElementById('activeServerMode').value = current.mode;
+    document.getElementById('targetServerBadge').innerText = `Target: ${current.name}`;
+    document.querySelectorAll('.activeServerLabel').forEach(el => el.innerText = current.name);
+
+    // Toggle Single Integrated vs Episode-Wise input box for this server
+    const isEpMode = current.mode === 'episodes';
+    document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
+    document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
+
+    document.getElementById('removeServerBtn').classList.toggle('hidden', servers.length <= 1);
+
+    document.getElementById('mSrc').value = current.src || "";
+    document.getElementById('mEpisodes').value = (current.episodes || []).join('\n');
+}
+
+function switchServer(idx) {
+    activeServerIndex = idx;
+    renderServerTabs();
+}
+
+function changeServerMode(newMode) {
+    servers[activeServerIndex].mode = newMode;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function addServer() {
+    const nextNum = servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1);
+    const defaultMode = document.getElementById('contentType').value === 'series' ? 'single' : 'single';
+    servers.push({ name: `Server ${nextNum}`, mode: defaultMode, src: "", episodes: [] });
+    activeServerIndex = servers.length - 1;
+    renderServerTabs();
+    updateOutputs();
+    showToast(`Added Server ${nextNum}`);
+}
+
+function renameActiveServer(newName) {
+    servers[activeServerIndex].name = newName || `Server ${activeServerIndex + 1}`;
+    renderServerTabs();
+    updateOutputs();
+}
+
+function removeActiveServer() {
+    if (servers.length <= 1) return;
+    servers.splice(activeServerIndex, 1);
+    activeServerIndex = Math.max(0, activeServerIndex - 1);
+    renderServerTabs();
+    updateOutputs();
+    showToast("Server Removed", "bg-red-600");
+}
+
+function handleSingleLinkInput(val) {
+    const clean = extractCleanUrl(val);
+    if (clean !== val) {
+        document.getElementById('mSrc').value = clean;
+        showToast("Extracted Iframe SRC!");
+    }
+    servers[activeServerIndex].src = clean;
+    updateOutputs();
+}
+
+function handleEpisodeLinksInput(val) {
+    const lines = val.split('\n');
+    const cleanedLines = lines.map(line => extractCleanUrl(line));
+    
+    if (lines.some((l, i) => l.trim() !== cleanedLines[i] && l.includes('<iframe'))) {
+        document.getElementById('mEpisodes').value = cleanedLines.join('\n');
+        showToast("Extracted Episode SRC!");
+    }
+    
+    servers[activeServerIndex].episodes = cleanedLines.filter(l => l !== "");
+    updateOutputs();
+}
+
+function injectQuickEmbed() {
+    const raw = document.getElementById('rawEmbedInput').value;
+    const clean = extractCleanUrl(raw);
+    if (!clean) return showToast("Paste a link or iframe first!", "bg-orange-600");
+
+    const currentSrv = servers[activeServerIndex];
+    if (currentSrv.mode === 'single') {
+        currentSrv.src = clean;
+        document.getElementById('mSrc').value = clean;
+    } else {
+        currentSrv.episodes.push(clean);
+        document.getElementById('mEpisodes').value = currentSrv.episodes.join('\n');
+    }
+
+    document.getElementById('rawEmbedInput').value = '';
+    updateOutputs();
+    showToast(`Added to ${currentSrv.name}!`, "bg-indigo-600");
+}
+
+/**
+ * Parse Existing JS Object so user can merge Server 2/3 cleanly
+ */
+function parseExistingJS() {
+    let raw = document.getElementById('importJSInput').value.trim();
+    if (!raw) return showToast("Paste JS code first!", "bg-orange-600");
+
+    try {
+        raw = raw.replace(/,\s*$/, '');
+        const keyMatch = raw.match(/^["']?([^"':\s]+)["']?\s*:\s*(\{[\s\S]*\})$/);
+        let slug = "";
+        let objStr = raw;
+
+        if (keyMatch) {
+            slug = keyMatch[1];
+            objStr = keyMatch[2];
+        }
+
+        const parsed = new Function(`return (${objStr})`)();
+        const isSeries = Boolean(parsed.isSeries || parsed.type === 'series' || (parsed.episodes && parsed.episodes.length > 0));
+        
+        document.getElementById('contentType').value = isSeries ? 'series' : 'movie';
+        document.getElementById('mName').value = parsed.title || "";
+        document.getElementById('mId').value = slug || (parsed.title || "").toLowerCase().replace(/[^a-z0-9]/g, '-');
+        document.getElementById('mYear').value = parsed.year || "";
+        document.getElementById('mGenre').value = parsed.genre || "";
+        document.getElementById('mImg').value = parsed.img || "";
+        document.getElementById('mTmdb').value = parsed.tmdb || "";
+
+        if (Array.isArray(parsed.servers) && parsed.servers.length > 0) {
+            servers = parsed.servers.map((s, i) => {
+                const hasEps = Array.isArray(s.episodes) && s.episodes.length > 0;
+                return {
+                    name: s.name || `Server ${i + 1}`,
+                    mode: hasEps ? 'episodes' : 'single',
+                    src: s.src || "",
+                    episodes: hasEps ? [...s.episodes] : []
+                };
+            });
+        } else {
+            const hasEps = Array.isArray(parsed.episodes) && parsed.episodes.length > 0;
+            servers = [{
+                name: "Server 1",
+                mode: hasEps ? 'episodes' : 'single',
+                src: parsed.src || "",
+                episodes: hasEps ? [...parsed.episodes] : []
+            }];
+        }
+
+        // Automatically add next server slot ready for pasting
+        const nextNum = servers.length + 1;
+        servers.push({ name: `Server ${nextNum}`, mode: "single", src: "", episodes: [] });
+        activeServerIndex = servers.length - 1;
+        hasLoadedFullExistingObj = true;
+        document.getElementById('firstTimeMetaFields').classList.remove('hidden');
+
+        selectedMovie = { id: parsed.tmdb, title: parsed.title, name: parsed.title };
+        renderServerTabs();
+        updateOutputs();
+        showToast(`Loaded! Ready to add Server ${nextNum}`, "bg-amber-600");
+    } catch (e) {
+        console.error(e);
+        showToast("Invalid JS Object Format!", "bg-red-600");
+    }
+}
+
 function toggleType() {
     const isSeries = document.getElementById('contentType').value === 'series';
-    document.getElementById('movieBox').classList.toggle('hidden', isSeries);
-    document.getElementById('seriesBox').classList.toggle('hidden', !isSeries);
     document.getElementById('seasonWrapper').classList.add('hidden');
     document.getElementById('tmdbResults').innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
+    
+    // Default Server 1 to episode-wise if series in first-time upload, or single if movie
+    if (uploadMode === 'first' && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
+        servers[0].mode = isSeries ? 'episodes' : 'single';
+        renderServerTabs();
+    }
+
     currentFolderId = null;
     fetchAbyss();
     updateOutputs();
 }
 
 function clearEps() {
+    servers[activeServerIndex].episodes = [];
     document.getElementById('mEpisodes').value = '';
     updateOutputs();
 }
@@ -215,9 +556,12 @@ async function fetchAbyss(folderId = null) {
                 const div = document.createElement('div');
                 div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-blue-500 transition-all file-card';
                 div.onclick = () => {
-                    document.getElementById('mSrc').value = `https://player.abyssplayer.com/${file.id}`;
+                    const link = `https://player.abyssplayer.com/${file.id}`;
+                    servers[activeServerIndex].mode = 'single';
+                    servers[activeServerIndex].src = link;
+                    renderServerTabs();
                     updateOutputs();
-                    showToast("Movie Link Added!");
+                    showToast(`Added to ${servers[activeServerIndex].name}!`);
                 };
                 div.innerHTML = `<div class="text-[8px] text-blue-500 font-black mb-1 uppercase tracking-widest">File</div><div class="text-[10px] font-bold truncate">${file.name}</div>`;
                 list.appendChild(div);
@@ -245,11 +589,11 @@ async function fetchAbyss(folderId = null) {
                 if (isFolder) fetchAbyss(item.id);
                 else {
                     const embedLink = `https://player.abyssplayer.com/${item.id}`;
-                    const epArea = document.getElementById('mEpisodes');
-                    const current = epArea.value.trim();
-                    epArea.value = current ? (current + '\n' + embedLink) : embedLink;
+                    servers[activeServerIndex].mode = 'episodes';
+                    servers[activeServerIndex].episodes.push(embedLink);
+                    renderServerTabs();
                     updateOutputs();
-                    showToast("Episode Added!");
+                    showToast(`Ep Added to ${servers[activeServerIndex].name}!`);
                 }
             };
             div.innerHTML = `<div class="text-[18px] mb-1">${isFolder ? '📁' : '🎞️'}</div><div class="text-[10px] font-bold truncate">${item.name}</div>`;
@@ -258,9 +602,6 @@ async function fetchAbyss(folderId = null) {
     } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">API Sync Failed.</p>'; }
 }
 
-/**
- * Intelligent TMDB Search via Puter (Bypasses ISP DNS Blocks & CORS)
- */
 async function searchTMDB() {
     const query = document.getElementById('apiSearch').value.trim();
     const type = document.getElementById('contentType').value === 'series' ? 'tv' : 'movie';
@@ -275,14 +616,12 @@ async function searchTMDB() {
     try {
         let results = [];
         if (isNumeric) {
-            // Direct ID Fetch through Puter
             const res = await puter.net.fetch(`https://api.themoviedb.org/3/${type}/${query}?api_key=${TMDB_API}`);
             if (res.ok) {
                 const data = await res.json();
                 results = [data];
             }
         } else {
-            // Text Query Search through Puter
             const res = await puter.net.fetch(`https://api.themoviedb.org/3/search/${type}?api_key=${TMDB_API}&query=${encodeURIComponent(query)}`);
             const data = await res.json();
             results = data.results ? data.results.slice(0, 10) : [];
@@ -315,6 +654,7 @@ async function searchTMDB() {
 
 async function selectMovie(item, poster, year) {
     selectedMovie = item;
+    hasLoadedFullExistingObj = false;
     const title = item.title || item.name;
     document.getElementById('mName').value = title;
     document.getElementById('mImg').value = poster;
@@ -322,7 +662,6 @@ async function selectMovie(item, poster, year) {
     document.getElementById('mTmdb').value = item.id;
     document.getElementById('mId').value = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
 
-    // Handle Genres from ID list or direct genres array
     let genreNames = [];
     if (item.genres) {
         genreNames = item.genres.map(g => g.name === "Animation" ? "Animated" : g.name);
@@ -331,7 +670,6 @@ async function selectMovie(item, poster, year) {
     }
     document.getElementById('mGenre').value = genreNames.join(", ");
 
-    // Fetch TV Seasons through Puter
     if (document.getElementById('contentType').value === 'series') {
         try {
             const res = await puter.net.fetch(`https://api.themoviedb.org/3/tv/${item.id}?api_key=${TMDB_API}`);
@@ -359,11 +697,24 @@ function applySeason(num) {
     document.getElementById('mName').value = `${selectedMovie.name} - Season ${num}`;
     document.getElementById('mId').value = `${selectedMovie.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-s${num}`;
     
-    // Poster fallback to series poster if season poster does not exist
     const seriesPoster = selectedMovie.poster_path ? IMG_BASE + selectedMovie.poster_path : document.getElementById('mImg').value;
     document.getElementById('mImg').value = s.poster_path ? (IMG_BASE + s.poster_path) : seriesPoster;
     
     updateOutputs();
+}
+
+function formatServerEntry(srv) {
+    if (srv.mode === 'episodes') {
+        return {
+            name: srv.name,
+            episodes: srv.episodes.filter(l => l.trim() !== "")
+        };
+    } else {
+        return {
+            name: srv.name,
+            src: srv.src.trim()
+        };
+    }
 }
 
 function updateOutputs() {
@@ -374,6 +725,24 @@ function updateOutputs() {
     const year = document.getElementById('mYear').value;
     const tmdb = document.getElementById('mTmdb').value;
     const genre = document.getElementById('mGenre').value;
+    const isSeries = type === 'series';
+
+    const formattedServers = servers
+        .map(formatServerEntry)
+        .filter(s => (s.src && s.src !== "") || (s.episodes && s.episodes.length > 0));
+
+    // CASE A: Already Uploaded Mode (without full JS pasted) -> Outputs snippet to paste inside existing entry!
+    if (uploadMode === 'existing' && !hasLoadedFullExistingObj) {
+        document.getElementById('outJSLabel').innerText = `Add Inside "${id || 'movie-slug'}" in player.js`;
+        const serverSnippet = formattedServers.map(s => JSON.stringify(s, null, 2)).join(',\n');
+        
+        document.getElementById('outJS').value = `// Paste inside "${id || 'your-movie-id'}" object in movieDatabase:\n"servers": [\n${serverSnippet}\n],`;
+        document.getElementById('outHTML').value = `/* Already Uploaded Mode!\n   No new HTML card needed since "${name || id}" is already on your homepage.\n   Just paste the "servers" property on the left into "${id || 'your-movie-id'}" inside player.js! */`;
+        return;
+    }
+
+    // CASE B: First Time Upload OR Merged Full Object
+    document.getElementById('outJSLabel').innerText = "JavaScript Data Object (Full Entry)";
 
     let movieObj = { 
         title: name, 
@@ -381,13 +750,25 @@ function updateOutputs() {
         year: year, 
         genre: genre, 
         tmdb: tmdb, 
-        isSeries: type === 'series'
+        isSeries: isSeries
     };
 
-    if (type === 'series') {
-        movieObj.episodes = document.getElementById('mEpisodes').value.split('\n').filter(l => l.trim() !== "");
+    // Keep primary link backward-compatible for Server 1
+    if (formattedServers.length > 0) {
+        const primary = formattedServers[0];
+        if (primary.episodes) {
+            movieObj.episodes = primary.episodes;
+        } else if (primary.src) {
+            movieObj.src = primary.src;
+        }
+
+        // Include full `servers` array if more than 1 server OR if a series uses integrated single player
+        if (formattedServers.length > 1 || (isSeries && primary.src)) {
+            movieObj.servers = formattedServers;
+        }
     } else {
-        movieObj.src = document.getElementById('mSrc').value;
+        if (isSeries) movieObj.episodes = [];
+        else movieObj.src = "";
     }
 
     document.getElementById('outJS').value = `"${id}": ${JSON.stringify(movieObj, null, 2)},`;
@@ -403,12 +784,18 @@ function updateOutputs() {
 }
 
 async function triggerTelegram() {
-    if (!selectedMovie) return showToast("Select a movie first!", "bg-orange-600");
     const name = document.getElementById('mName').value;
     const img = document.getElementById('mImg').value;
     const id = document.getElementById('mId').value;
     const genre = document.getElementById('mGenre').value;
-    const msg = `🎬 *NEW ON CINEVIEW* \n\n🍿 *${name}*\n🏷️ ${genre}\n\n🔗 [WATCH NOW](https://prigames.netlify.app/movies/newplayer/player?id=${id})`;
+
+    if (!name || !img) return showToast("Title & Poster required!", "bg-orange-600");
+
+    const header = uploadMode === 'existing'
+        ? `⚡ *NEW SERVER ADDED ON CINEVIEW*`
+        : `🎬 *NEW ON CINEVIEW*`;
+
+    const msg = `${header} \n\n🍿 *${name}*\n🏷️ ${genre}\n\n🔗 [WATCH NOW](https://prigames.netlify.app/movies/newplayer/player?id=${id})`;
     try {
         const res = await fetch(`https://api.telegram.org/bot${TG_TOKEN}/sendPhoto`, {
             method: 'POST',
