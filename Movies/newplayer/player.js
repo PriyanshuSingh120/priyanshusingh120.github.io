@@ -29,6 +29,25 @@ const movieDatabase = {
     }
   ]
 },
+    "mookuthi-amman-2": {
+  "title": "Mookuthi Amman 2",
+  "img": "https://image.tmdb.org/t/p/w500/48gNsyQg8CCTdcGEcqIdXiZWqIu.jpg",
+  "year": "2026",
+  "genre": "Fantasy, Drama, Comedy",
+  "tmdb": "1327835",
+  "isSeries": false,
+  "src": "https://player.abyssplayer.com/jr1s7_Hn7",
+  "servers": [
+    {
+      "name": "Server 1",
+      "src": "https://player.abyssplayer.com/jr1s7_Hn7"
+    },
+    {
+      "name": "Server 2",
+      "src": "https://playdrive.vip/e/AQH2KDQAABdmXg"
+    }
+  ]
+},
 
     "panchayat-s5": {
   "title": "Panchayat - Season 5",
