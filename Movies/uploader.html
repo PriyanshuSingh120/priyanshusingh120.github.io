@@ -16,6 +16,7 @@
         
         .folder-card { border-left: 4px solid #fbbf24; background: rgba(251, 191, 36, 0.1) !important; }
         .file-card { border-left: 4px solid #3b82f6; background: rgba(59, 130, 246, 0.1) !important; }
+        .vidara-card { border-left: 4px solid #10b981; background: rgba(16, 185, 129, 0.1) !important; }
         
         #toast {
             position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -89,15 +90,15 @@
                 </div>
             </div>
 
-            <!-- Abyss Library -->
-            <div class="glass-card rounded-3xl p-6">
+            <!-- SECTION 1: ABYSS LIBRARY -->
+            <div class="glass-card rounded-3xl p-6 border border-blue-500/20">
                 <div class="flex justify-between items-center mb-4">
                     <div class="flex items-center gap-2">
-                        <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest">Abyss Library</h3>
+                        <h3 class="text-xs font-black text-blue-400 uppercase tracking-widest">Abyss Library</h3>
                         <button id="abyssBack" onclick="fetchAbyss(null)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
                     </div>
                     <div class="flex items-center gap-3">
-                        <span id="targetServerBadge" class="text-[9px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Target: Server 1</span>
+                        <span class="targetServerBadge text-[9px] bg-blue-500/20 text-blue-400 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">Target: Server 1</span>
                         <button onclick="fetchAbyss(currentFolderId)" class="text-[10px] text-blue-500 font-bold uppercase hover:underline">Refresh</button>
                     </div>
                 </div>
@@ -107,6 +108,63 @@
                 <div id="pathLabel" class="text-[9px] text-slate-500 mt-2 uppercase tracking-tighter italic font-bold">Location: Root</div>
             </div>
 
+            <!-- SECTION 2: VIDARA LIBRARY & UPLOADER -->
+            <div class="glass-card rounded-3xl p-6 border border-emerald-500/20 space-y-4">
+                <div class="flex flex-wrap justify-between items-center gap-2">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-xs font-black text-emerald-400 uppercase tracking-widest">Vidara Library & Uploader</h3>
+                        <button id="vidaraBack" onclick="fetchVidara(0)" class="hidden text-[9px] bg-slate-800 px-2 py-1 rounded text-white border border-slate-700">← ROOT</button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="routeToVidaraServer()" class="text-[9px] bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded font-bold uppercase" title="Switch active server tab to Vidara Server">
+                            ⚡ Target Vidara Server
+                        </button>
+                        <button onclick="document.getElementById('vidaraUploadDrawer').classList.toggle('hidden')" class="text-[9px] bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 px-2 py-0.5 rounded font-bold uppercase">
+                            ⬆️ Upload
+                        </button>
+                        <button onclick="fetchVidara(currentVidaraFolderId)" class="text-[10px] text-emerald-400 font-bold uppercase hover:underline">Refresh</button>
+                    </div>
+                </div>
+
+                <!-- Vidara Search & Bulk Folder Import -->
+                <div class="flex gap-2">
+                    <input type="text" id="vidaraSearchInput" oninput="debounceVidaraSearch()" placeholder="Filter Vidara files by title..." class="flex-grow p-2.5 rounded-xl text-xs outline-none">
+                    <button id="vidaraImportAllBtn" onclick="importAllVidaraFolder()" class="hidden bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-[9px] font-black uppercase tracking-wider whitespace-nowrap">
+                        + Import All Eps
+                    </button>
+                </div>
+
+                <!-- Vidara Uploader Drawer (Remote URL + Direct File Upload) -->
+                <div id="vidaraUploadDrawer" class="hidden bg-slate-900/90 p-4 rounded-2xl border border-emerald-500/20 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[10px] font-black text-emerald-400 uppercase tracking-widest">Upload to Vidara</span>
+                        <span id="vidaraUploadStatus" class="text-[9px] text-slate-400 font-mono">Idle</span>
+                    </div>
+
+                    <!-- Remote URL Upload -->
+                    <div class="flex gap-2">
+                        <input type="url" id="vidaraRemoteUrl" placeholder="Direct video URL (https://.../movie.mp4)..." class="flex-grow p-2.5 rounded-xl text-xs font-mono">
+                        <button onclick="uploadVidaraRemoteUrl()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-black px-3 py-2 rounded-xl text-[9px] uppercase tracking-wider whitespace-nowrap">
+                            Remote URL
+                        </button>
+                    </div>
+
+                    <!-- Local File Upload -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-slate-800">
+                        <input type="file" id="vidaraLocalFile" accept="video/*" class="flex-grow p-2 rounded-xl text-[11px] text-slate-300 file:mr-3 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-emerald-600 file:text-white hover:file:bg-emerald-500">
+                        <button id="vidaraFileUploadBtn" onclick="uploadVidaraLocalFile()" class="bg-blue-600 hover:bg-blue-500 text-white font-black px-4 py-2.5 rounded-xl text-[9px] uppercase tracking-wider whitespace-nowrap">
+                            Upload File
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vidara Folders & Files Horizontal Browser -->
+                <div id="vidaraList" class="flex gap-3 overflow-x-auto pb-4 custom-scroll min-h-[110px]">
+                    <p class="text-slate-700 text-[10px] italic">Loading Vidara library...</p>
+                </div>
+                <div id="vidaraPathLabel" class="text-[9px] text-slate-500 uppercase tracking-tighter italic font-bold">Location: Root</div>
+            </div>
+
             <!-- Quick Iframe / Embed Code Extractor -->
             <div class="glass-card rounded-3xl p-6 space-y-3 border border-indigo-500/20">
                 <div class="flex justify-between items-center">
@@ -114,7 +172,7 @@
                     <span class="text-[9px] text-slate-500 font-bold">Auto-extracts src="..." from &lt;div&gt;/&lt;iframe&gt;</span>
                 </div>
                 <div class="flex gap-2">
-                    <input type="text" id="rawEmbedInput" placeholder='Paste <div...><iframe src="https://hdplay4u.tv/..."> or raw URL...' class="flex-grow p-3 rounded-xl text-xs font-mono">
+                    <input type="text" id="rawEmbedInput" placeholder='Paste <div...><iframe src="https://vidara.so/e/..."> or raw URL...' class="flex-grow p-3 rounded-xl text-xs font-mono">
                     <button onclick="injectQuickEmbed()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-black px-4 py-2 rounded-xl text-[10px] uppercase tracking-wider whitespace-nowrap">
                         + Add to Server
                     </button>
@@ -186,7 +244,7 @@
                         </label>
                         <span class="text-[9px] text-emerald-400 font-bold">No external Ep dropdown needed</span>
                     </div>
-                    <input type="text" id="mSrc" placeholder='Paste https://hdplay4u.tv/... or full <div><iframe>...</iframe></div>' oninput="handleSingleLinkInput(this.value)" class="w-full p-3 rounded-xl text-xs font-mono">
+                    <input type="text" id="mSrc" placeholder='Paste https://vidara.so/e/... or full <div><iframe>...</iframe></div>' oninput="handleSingleLinkInput(this.value)" class="w-full p-3 rounded-xl text-xs font-mono">
                 </div>
 
                 <!-- Episode-Wise Box -->
@@ -241,6 +299,7 @@
  */
 const TMDB_API = 'dc691868b09daaabe9acc238ed898cf7';
 const ABYSS_API = '391ea7f7e967589e017d3b3924b1c33f';
+const VIDARA_API = '106616nzdp9q106rynvzm0';
 const TG_TOKEN = '7287243554:AAHa43wD_V2roGLep1aQgKHn0vqXHYlFp-M';
 const TG_CHAT = '-1003605866054';
 const IMG_BASE = 'https://image.tmdb.org/t/p/w500';
@@ -257,6 +316,9 @@ const GENRE_MAP = {
 let currentSeasons = [];
 let selectedMovie = null;
 let currentFolderId = null;
+let currentVidaraFolderId = 0;
+let currentVidaraVideos = [];
+let vidaraSearchTimer = null;
 
 // 'first' = First Time Upload | 'existing' = Already Uploaded (Add Server 2/3)
 let uploadMode = 'first';
@@ -271,6 +333,7 @@ let activeServerIndex = 0;
 window.onload = () => {
     renderServerTabs();
     fetchAbyss();
+    fetchVidara(0);
     updateOutputs();
 };
 
@@ -307,7 +370,6 @@ function setUploadMode(mode) {
     document.getElementById('existingModeBanner').classList.toggle('hidden', !isExisting);
     document.getElementById('firstTimeMetaFields').classList.toggle('hidden', isExisting && !hasLoadedFullExistingObj);
 
-    // If switching to existing mode and Server 1 is empty, default label to Server 2
     if (isExisting && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
         servers[0].name = "Server 2";
         renderServerTabs();
@@ -356,10 +418,9 @@ function renderServerTabs() {
     const current = servers[activeServerIndex];
     document.getElementById('activeServerName').value = current.name;
     document.getElementById('activeServerMode').value = current.mode;
-    document.getElementById('targetServerBadge').innerText = `Target: ${current.name}`;
+    document.querySelectorAll('.targetServerBadge').forEach(el => el.innerText = `Target: ${current.name}`);
     document.querySelectorAll('.activeServerLabel').forEach(el => el.innerText = current.name);
 
-    // Toggle Single Integrated vs Episode-Wise input box for this server
     const isEpMode = current.mode === 'episodes';
     document.getElementById('singlePlayerBox').classList.toggle('hidden', isEpMode);
     document.getElementById('episodeListBox').classList.toggle('hidden', !isEpMode);
@@ -383,8 +444,7 @@ function changeServerMode(newMode) {
 
 function addServer() {
     const nextNum = servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1);
-    const defaultMode = document.getElementById('contentType').value === 'series' ? 'single' : 'single';
-    servers.push({ name: `Server ${nextNum}`, mode: defaultMode, src: "", episodes: [] });
+    servers.push({ name: `Server ${nextNum}`, mode: 'single', src: "", episodes: [] });
     activeServerIndex = servers.length - 1;
     renderServerTabs();
     updateOutputs();
@@ -497,7 +557,6 @@ function parseExistingJS() {
             }];
         }
 
-        // Automatically add next server slot ready for pasting
         const nextNum = servers.length + 1;
         servers.push({ name: `Server ${nextNum}`, mode: "single", src: "", episodes: [] });
         activeServerIndex = servers.length - 1;
@@ -519,7 +578,6 @@ function toggleType() {
     document.getElementById('seasonWrapper').classList.add('hidden');
     document.getElementById('tmdbResults').innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
     
-    // Default Server 1 to episode-wise if series in first-time upload, or single if movie
     if (uploadMode === 'first' && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
         servers[0].mode = isSeries ? 'episodes' : 'single';
         renderServerTabs();
@@ -527,6 +585,7 @@ function toggleType() {
 
     currentFolderId = null;
     fetchAbyss();
+    fetchVidara(currentVidaraFolderId);
     updateOutputs();
 }
 
@@ -536,6 +595,11 @@ function clearEps() {
     updateOutputs();
 }
 
+/**
+ * ==========================================
+ * SECTION 1: ABYSS LIBRARY FUNCTIONS
+ * ==========================================
+ */
 async function fetchAbyss(folderId = null) {
     currentFolderId = folderId;
     const list = document.getElementById('abyssList');
@@ -602,6 +666,271 @@ async function fetchAbyss(folderId = null) {
     } catch (e) { list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">API Sync Failed.</p>'; }
 }
 
+/**
+ * ==========================================
+ * SECTION 2: VIDARA LIBRARY & UPLOADER
+ * ==========================================
+ */
+function routeToVidaraServer() {
+    const isSeries = document.getElementById('contentType').value === 'series';
+    const desiredMode = isSeries ? 'episodes' : 'single';
+
+    let vidaraIdx = servers.findIndex(s => /vidara/i.test(s.name));
+
+    if (vidaraIdx === -1) {
+        const srvLabel = servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0 && uploadMode === 'existing'
+            ? 'Server 2 (Vidara)'
+            : `Server ${servers.length + (uploadMode === 'existing' && !hasLoadedFullExistingObj ? 2 : 1)} (Vidara)`;
+
+        servers.push({
+            name: srvLabel,
+            mode: desiredMode,
+            src: "",
+            episodes: []
+        });
+        vidaraIdx = servers.length - 1;
+    }
+
+    activeServerIndex = vidaraIdx;
+    renderServerTabs();
+    updateOutputs();
+    showToast(`Targeting ${servers[vidaraIdx].name}`, "bg-emerald-600");
+}
+
+function debounceVidaraSearch() {
+    clearTimeout(vidaraSearchTimer);
+    vidaraSearchTimer = setTimeout(() => {
+        fetchVidara(currentVidaraFolderId);
+    }, 350);
+}
+
+async function fetchVidara(fldId = 0) {
+    currentVidaraFolderId = fldId;
+    const list = document.getElementById('vidaraList');
+    const backBtn = document.getElementById('vidaraBack');
+    const pathLabel = document.getElementById('vidaraPathLabel');
+    const importAllBtn = document.getElementById('vidaraImportAllBtn');
+    const searchTitle = document.getElementById('vidaraSearchInput').value.trim();
+    const isSeries = document.getElementById('contentType').value === 'series';
+
+    list.innerHTML = '<p class="text-emerald-400 animate-pulse text-[10px] uppercase font-bold py-10 w-full text-center">Syncing Vidara...</p>';
+    backBtn.classList.toggle('hidden', fldId === 0 && !searchTitle);
+
+    try {
+        let folders = [];
+        if (fldId === 0 && !searchTitle) {
+            const fRes = await puter.net.fetch(`https://api.vidara.so/v1/folder/list?api_key=${VIDARA_API}`);
+            const fData = await fRes.json();
+            folders = fData?.result?.folders || [];
+        }
+
+        let vUrl = `https://api.vidara.so/v1/video/list?api_key=${VIDARA_API}&page=1&limit=100&status=active`;
+        if (searchTitle) {
+            vUrl += `&title=${encodeURIComponent(searchTitle)}`;
+        } else if (fldId > 0) {
+            vUrl += `&fld_id=${fldId}`;
+        }
+
+        const vRes = await puter.net.fetch(vUrl);
+        const vData = await vRes.json();
+        const videos = vData?.result?.videos || [];
+        currentVidaraVideos = videos;
+
+        list.innerHTML = '';
+        importAllBtn.classList.toggle('hidden', !(isSeries && videos.length > 0 && (fldId > 0 || searchTitle)));
+
+        if (searchTitle) {
+            pathLabel.innerText = `Search: "${searchTitle}" (${videos.length} found)`;
+        } else if (fldId > 0) {
+            pathLabel.innerText = `Location: Folder ID #${fldId} (${videos.length} files)`;
+        } else {
+            pathLabel.innerText = `Location: Root (${folders.length} folders, ${videos.length} files)`;
+        }
+
+        folders.forEach(folder => {
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-36 glass-card p-3 rounded-2xl cursor-pointer hover:border-amber-400 transition-all card-active folder-card';
+            div.onclick = () => fetchVidara(folder.fld_id);
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[16px]">📁</span>
+                    <span class="text-[8px] text-amber-400 font-black uppercase">${folder.videos || 0} vids</span>
+                </div>
+                <div class="text-[10px] font-bold truncate">${folder.name}</div>
+            `;
+            list.appendChild(div);
+        });
+
+        videos.forEach(video => {
+            const embedUrl = `https://vidara.so/e/${video.filecode}`;
+            const div = document.createElement('div');
+            div.className = 'flex-shrink-0 w-40 glass-card p-3 rounded-2xl cursor-pointer hover:border-emerald-400 transition-all card-active vidara-card';
+            div.onclick = () => {
+                if (!/vidara/i.test(servers[activeServerIndex].name) && activeServerIndex === 0) {
+                    routeToVidaraServer();
+                }
+
+                const targetSrv = servers[activeServerIndex];
+                if (isSeries) {
+                    targetSrv.mode = 'episodes';
+                    targetSrv.episodes.push(embedUrl);
+                } else {
+                    targetSrv.mode = 'single';
+                    targetSrv.src = embedUrl;
+                }
+                renderServerTabs();
+                updateOutputs();
+                showToast(`Added "${video.title}" to ${targetSrv.name}!`, "bg-emerald-600");
+            };
+            div.innerHTML = `
+                <div class="flex justify-between items-center mb-1">
+                    <span class="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Vidara</span>
+                    <span class="text-[8px] text-slate-400 font-mono">${video.filecode}</span>
+                </div>
+                <div class="text-[10px] font-bold truncate" title="${video.title}">${video.title}</div>
+            `;
+            list.appendChild(div);
+        });
+
+        if (folders.length === 0 && videos.length === 0) {
+            list.innerHTML = '<p class="text-slate-600 text-[10px] italic py-10 w-full text-center">No Vidara folders or videos found.</p>';
+        }
+    } catch (e) {
+        console.error("Vidara sync failed:", e);
+        list.innerHTML = '<p class="text-red-500 text-[10px] py-10 w-full text-center font-bold">Vidara API Sync Failed.</p>';
+    }
+}
+
+function importAllVidaraFolder() {
+    if (!currentVidaraVideos || currentVidaraVideos.length === 0) {
+        return showToast("No videos to import!", "bg-orange-600");
+    }
+
+    if (!/vidara/i.test(servers[activeServerIndex].name)) {
+        routeToVidaraServer();
+    }
+
+    const sorted = [...currentVidaraVideos].sort((a, b) =>
+        (a.title || "").localeCompare(b.title || "", undefined, { numeric: true, sensitivity: 'base' })
+    );
+
+    const targetSrv = servers[activeServerIndex];
+    targetSrv.mode = 'episodes';
+    targetSrv.episodes = sorted.map(v => `https://vidara.so/e/${v.filecode}`);
+
+    renderServerTabs();
+    updateOutputs();
+    showToast(`Imported ${sorted.length} Episodes to ${targetSrv.name}!`, "bg-emerald-600");
+}
+
+async function uploadVidaraRemoteUrl() {
+    const urlInput = document.getElementById('vidaraRemoteUrl');
+    const remoteUrl = urlInput.value.trim();
+    const statusEl = document.getElementById('vidaraUploadStatus');
+
+    if (!remoteUrl) return showToast("Enter a direct video URL!", "bg-orange-600");
+
+    statusEl.innerText = "Queueing remote URL...";
+    try {
+        const res = await puter.net.fetch(
+            `https://api.vidara.so/v1/upload/url?api_key=${VIDARA_API}&url=${encodeURIComponent(remoteUrl)}`
+        );
+        const data = await res.json();
+
+        if (data.status === 200 && data.data?.filecode) {
+            const embedUrl = `https://vidara.so/e/${data.data.filecode}`;
+            if (!/vidara/i.test(servers[activeServerIndex].name)) {
+                routeToVidaraServer();
+            }
+            const targetSrv = servers[activeServerIndex];
+            if (targetSrv.mode === 'episodes') {
+                targetSrv.episodes.push(embedUrl);
+            } else {
+                targetSrv.src = embedUrl;
+            }
+            renderServerTabs();
+            updateOutputs();
+            urlInput.value = '';
+            statusEl.innerText = `Uploaded: ${data.data.filecode}`;
+            showToast(`Remote URL Uploaded (${data.data.filecode})!`, "bg-emerald-600");
+            fetchVidara(currentVidaraFolderId);
+        } else {
+            statusEl.innerText = "Upload failed";
+            showToast(data.msg || "Remote upload error", "bg-red-600");
+        }
+    } catch (e) {
+        console.error(e);
+        statusEl.innerText = "Network error";
+        showToast("Vidara remote upload failed", "bg-red-600");
+    }
+}
+
+async function uploadVidaraLocalFile() {
+    const fileInput = document.getElementById('vidaraLocalFile');
+    const file = fileInput.files?.[0];
+    const statusEl = document.getElementById('vidaraUploadStatus');
+    const btn = document.getElementById('vidaraFileUploadBtn');
+
+    if (!file) return showToast("Select a video file first!", "bg-orange-600");
+
+    btn.disabled = true;
+    statusEl.innerText = "Getting upload server...";
+
+    try {
+        const srvRes = await puter.net.fetch(`https://api.vidara.so/v1/upload/server?api_key=${VIDARA_API}`);
+        const srvData = await srvRes.json();
+        const uploadEndpoint = srvData?.result?.upload_server;
+
+        if (!uploadEndpoint) {
+            throw new Error("Could not retrieve Vidara upload server");
+        }
+
+        statusEl.innerText = `Uploading ${file.name}...`;
+        const formData = new FormData();
+        formData.append('api_key', VIDARA_API);
+        formData.append('key', VIDARA_API);
+        formData.append('file', file);
+
+        const upRes = await fetch(uploadEndpoint, {
+            method: 'POST',
+            body: formData
+        });
+        const upData = await upRes.json();
+
+        if (upData.filecode) {
+            const embedUrl = `https://vidara.so/e/${upData.filecode}`;
+            if (!/vidara/i.test(servers[activeServerIndex].name)) {
+                routeToVidaraServer();
+            }
+            const targetSrv = servers[activeServerIndex];
+            if (targetSrv.mode === 'episodes') {
+                targetSrv.episodes.push(embedUrl);
+            } else {
+                targetSrv.src = embedUrl;
+            }
+            renderServerTabs();
+            updateOutputs();
+            fileInput.value = '';
+            statusEl.innerText = `Done: ${upData.filecode}`;
+            showToast(`Uploaded & Added (${upData.filecode})!`, "bg-emerald-600");
+            fetchVidara(currentVidaraFolderId);
+        } else {
+            throw new Error(upData.msg || "Upload response missing filecode");
+        }
+    } catch (e) {
+        console.error("Vidara file upload error:", e);
+        statusEl.innerText = "Upload error";
+        showToast(e.message || "File upload failed", "bg-red-600");
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/**
+ * ==========================================
+ * TMDB SEARCH & METADATA
+ * ==========================================
+ */
 async function searchTMDB() {
     const query = document.getElementById('apiSearch').value.trim();
     const type = document.getElementById('contentType').value === 'series' ? 'tv' : 'movie';
