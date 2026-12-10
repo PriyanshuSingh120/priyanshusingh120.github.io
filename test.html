@@ -3,37 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vidara API Diagnostic & Upload Tester</title>
-    <script src="https://js.puter.com/v2/"></script>
+    <title>Vidara API Diagnostic & Upload Tester v2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background: #0b0f1a;
-            color: #e2e8f0;
-        }
-        .glass-card {
-            background: rgba(30, 41, 59, 0.7);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
+        body { font-family: 'Inter', sans-serif; background: #0b0f1a; color: #e2e8f0; }
+        .glass-card { background: rgba(30, 41, 59, 0.75); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .custom-scroll::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scroll::-webkit-scrollbar-thumb { background: #10b981; border-radius: 9999px; }
-        input, select, textarea {
-            background: #0f172a !important;
-            border: 1px solid #1e293b !important;
-            color: #ffffff !important;
-        }
-        input:focus, textarea:focus {
-            border-color: #10b981 !important;
-            outline: none;
-        }
+        input, select, textarea { background: #0f172a !important; border: 1px solid #1e293b !important; color: #ffffff !important; }
+        input:focus, textarea:focus { border-color: #10b981 !important; outline: none; }
     </style>
 </head>
 <body class="min-h-screen p-4 sm:p-8">
 
-    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white shadow-2xl hidden z-50"></div>
 
     <div class="max-w-5xl mx-auto space-y-6">
@@ -41,10 +24,10 @@
         <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                    VIDARA API TEST SANDBOX
+                    VIDARA API TESTER v2
                 </h1>
                 <p class="text-xs text-slate-400 mt-1">
-                    Isolated diagnostic tool to test Vidara endpoints, CORS behavior, and raw responses
+                    Fixed endpoints, exact Vidara URL formats, CORS fallback & native form upload
                 </p>
             </div>
             <button onclick="clearConsole()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-300 border border-slate-700">
@@ -52,141 +35,128 @@
             </button>
         </header>
 
-        <!-- API Key & Fetch Engine Controls -->
+        <!-- API Key & Network Mode -->
         <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                 <div class="md:col-span-2">
                     <label for="apiKey" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
                         Vidara API Key
                     </label>
-                    <input 
-                        type="text" 
-                        id="apiKey" 
-                        value="106616nzdp9q106rynvzm0" 
-                        placeholder="Enter Vidara API Key..." 
-                        class="w-full p-3 rounded-xl text-xs font-mono"
-                    >
+                    <input type="text" id="apiKey" value="106616nzdp9q106rynvzm0" class="w-full p-3 rounded-xl text-xs font-mono">
                 </div>
                 <div>
-                    <label for="fetchMode" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                        Network Transport
+                    <label for="proxyMode" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                        Connection Mode
                     </label>
-                    <select id="fetchMode" class="w-full p-3 rounded-xl text-xs font-bold cursor-pointer">
-                        <option value="auto">Auto (Standard Fetch → Puter Fallback)</option>
-                        <option value="standard">Standard Browser fetch() Only</option>
-                        <option value="puter">Puter Proxy (puter.net.fetch) Only</option>
+                    <select id="proxyMode" class="w-full p-3 rounded-xl text-xs font-bold cursor-pointer">
+                        <option value="auto">Auto (Direct Fetch → CORS Proxy)</option>
+                        <option value="direct">Direct Browser Fetch Only</option>
+                        <option value="corsproxy">CORS Proxy (corsproxy.io)</option>
+                        <option value="allorigins">CORS Proxy (allorigins.win)</option>
                     </select>
                 </div>
             </div>
 
-            <!-- Quick Endpoint Test Buttons -->
+            <!-- Endpoint Buttons -->
             <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-800/80">
-                <button onclick="testAccountInfo()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider transition-all">
-                    1. Test Account Info
+                <button onclick="testAccountInfo()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs uppercase tracking-wider">
+                    1. Account Info
                 </button>
-                <button onclick="testFolderList()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase tracking-wider transition-all">
-                    2. Test Folder List
+                <button onclick="testFolderList()" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs uppercase tracking-wider">
+                    2. Folder List
                 </button>
-                <button onclick="testVideoList()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider transition-all">
-                    3. Test Video List
+                <button onclick="testVideoList()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs uppercase tracking-wider">
+                    3. Video List
                 </button>
-                <button onclick="testUploadServer()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition-all">
-                    4. Test Get Upload Server
+                <button onclick="testUploadServer()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider">
+                    4. Get Upload Server
                 </button>
             </div>
         </section>
 
-        <!-- Upload Testers (Remote URL & Local File) -->
+        <!-- Upload Testers -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Remote URL Upload Test -->
+            <!-- Remote URL Upload -->
             <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
                 <h2 class="text-xs font-black uppercase tracking-widest text-emerald-400">
                     Test A: Remote URL Upload (/v1/upload/url)
                 </h2>
-                <p class="text-[11px] text-slate-400">
-                    Tests queuing a direct MP4 link on Vidara's servers.
-                </p>
-                <input 
-                    type="url" 
-                    id="remoteUrlInput" 
-                    placeholder="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" 
-                    class="w-full p-3 rounded-xl text-xs font-mono"
-                >
-                <button onclick="testRemoteUpload()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider transition-all">
-                    Run Remote URL Upload
+                <input type="url" id="remoteUrlInput" placeholder="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4" class="w-full p-3 rounded-xl text-xs font-mono">
+                <button onclick="testRemoteUpload()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider">
+                    Queue Remote URL
                 </button>
             </section>
 
-            <!-- Local File Upload Test -->
+            <!-- Local File Upload -->
             <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
-                <h2 class="text-xs font-black uppercase tracking-widest text-blue-400">
-                    Test B: Local File Upload (Multipart POST)
-                </h2>
-                <p class="text-[11px] text-slate-400">
-                    Fetches upload server URL first, then sends a small video file via FormData.
-                </p>
-                <input 
-                    type="file" 
-                    id="localFileInput" 
-                    accept="video/*" 
-                    class="w-full p-2.5 rounded-xl text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-blue-600 file:text-white hover:file:bg-blue-500"
-                >
-                <button id="localUploadBtn" onclick="testLocalUpload()" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-xs uppercase tracking-wider transition-all">
-                    Run Local File Upload
-                </button>
+                <div class="flex justify-between items-center">
+                    <h2 class="text-xs font-black uppercase tracking-widest text-blue-400">
+                        Test B: Local File Upload
+                    </h2>
+                    <span id="uploadServerLabel" class="text-[10px] font-mono text-slate-400">https://s1.vidara.so/api/upload</span>
+                </div>
+
+                <!-- Standard JS Fetch Upload -->
+                <div class="space-y-2">
+                    <input type="file" id="localFileInput" accept="video/*" class="w-full p-2 rounded-xl text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-blue-600 file:text-white">
+                    <div class="grid grid-cols-2 gap-2">
+                        <button id="localUploadBtn" onclick="testLocalUpload()" class="py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] uppercase tracking-wider">
+                            JS Fetch Upload
+                        </button>
+                        <button onclick="submitNativeFormUpload()" class="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-[10px] uppercase tracking-wider" title="Bypasses browser CORS completely using native HTML form POST">
+                            Native Form POST
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hidden native form matching Vidara docs exactly -->
+                <form id="nativeVidaraForm" method="POST" enctype="multipart/form-data" action="https://s1.vidara.so/api/upload" target="_blank" class="hidden">
+                    <input type="hidden" name="api_key" id="nativeApiKey">
+                    <input type="hidden" name="key" id="nativeKey">
+                </form>
             </section>
         </div>
 
-        <!-- Visual File Preview & Live Diagnostic Console -->
+        <!-- Output Panels -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Parsed Items Preview -->
+            <!-- Parsed Folders & Videos -->
             <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
                 <div class="flex justify-between items-center">
-                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-300">Parsed Folders / Videos</h3>
+                    <h3 class="text-xs font-black uppercase tracking-widest text-slate-300">Parsed Videos / Folders</h3>
                     <span id="itemCountBadge" class="text-[10px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-bold">0 items</span>
                 </div>
                 <div id="parsedResults" class="space-y-2 max-h-80 overflow-y-auto custom-scroll text-xs">
-                    <p class="text-slate-500 italic py-8 text-center">Click any test button above to see parsed items here.</p>
+                    <p class="text-slate-500 italic py-8 text-center">Click any button above to test Vidara.</p>
                 </div>
             </section>
 
-            <!-- Raw Network & JSON Console -->
+            <!-- Raw Console -->
             <section class="glass-card rounded-3xl p-5 sm:p-6 space-y-3">
                 <div class="flex justify-between items-center">
                     <h3 class="text-xs font-black uppercase tracking-widest text-amber-400">Raw HTTP / JSON Console</h3>
                     <button onclick="copyConsole()" class="text-[10px] font-bold uppercase text-blue-400 hover:underline">Copy Output</button>
                 </div>
-                <textarea 
-                    id="rawConsole" 
-                    rows="14" 
-                    readonly 
-                    class="w-full p-3.5 rounded-2xl text-[11px] font-mono text-emerald-300 custom-scroll"
-                    placeholder="Detailed request URLs, HTTP status codes, CORS errors, and raw JSON payloads will appear here..."
-                ></textarea>
+                <textarea id="rawConsole" rows="14" readonly class="w-full p-3.5 rounded-2xl text-[11px] font-mono text-emerald-300 custom-scroll" placeholder="Exact request URLs, HTTP statuses, and raw JSON responses appear here..."></textarea>
             </section>
         </div>
     </div>
 
     <script>
-        /**
-         * Show a clean non-blocking toast notification
-         */
+        let cachedUploadServer = "https://s1.vidara.so/api/upload";
+
         function showToast(msg, color = "bg-emerald-600") {
             const toast = document.getElementById("toast");
             toast.textContent = msg;
             toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-3 rounded-xl text-xs font-bold uppercase tracking-wider text-white shadow-2xl z-50 ${color}`;
             toast.style.display = "block";
-            setTimeout(() => { toast.style.display = "none"; }, 3000);
+            setTimeout(() => { toast.style.display = "none"; }, 3200);
         }
 
-        /**
-         * Append structured logs to the raw diagnostic console
-         */
         function logConsole(label, payload) {
             const consoleEl = document.getElementById("rawConsole");
             const time = new Date().toLocaleTimeString();
             const text = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
-            consoleEl.value = `[${time}] ${label}\n${text}\n${"-".repeat(50)}\n` + consoleEl.value;
+            consoleEl.value = `[${time}] ${label}\n${text}\n${"-".repeat(52)}\n` + consoleEl.value;
         }
 
         function clearConsole() {
@@ -202,137 +172,137 @@
             showToast("Console copied!", "bg-blue-600");
         }
 
-        /**
-         * Smart fetch helper supporting Auto (Standard -> Puter fallback), Standard only, or Puter only
-         */
-        async function smartFetch(url, options = {}) {
-            const mode = document.getElementById("fetchMode").value;
-            logConsole("REQUEST", `${options.method || "GET"} ${url} [Mode: ${mode}]`);
-
-            if (mode === "puter") {
-                if (typeof puter === "undefined" || !puter.net?.fetch) {
-                    throw new Error("Puter.js is not loaded or unavailable.");
-                }
-                const res = await puter.net.fetch(url, options);
-                const rawText = await res.text();
-                logConsole(`PUTER RESPONSE (${res.status})`, rawText);
-                return JSON.parse(rawText);
-            }
-
-            if (mode === "standard") {
-                const res = await fetch(url, options);
-                const rawText = await res.text();
-                logConsole(`BROWSER FETCH RESPONSE (${res.status})`, rawText);
-                return JSON.parse(rawText);
-            }
-
-            // Auto mode: Try direct browser fetch first (faster & preserves FormData cleanly), fallback to Puter if CORS blocks
-            try {
-                const res = await fetch(url, options);
-                const rawText = await res.text();
-                logConsole(`BROWSER FETCH OK (${res.status})`, rawText);
-                return JSON.parse(rawText);
-            } catch (err) {
-                logConsole("BROWSER FETCH BLOCKED (Trying Puter fallback...)", err.message);
-                if (typeof puter !== "undefined" && puter.net?.fetch) {
-                    const pRes = await puter.net.fetch(url, options);
-                    const pText = await pRes.text();
-                    logConsole(`PUTER FALLBACK RESPONSE (${pRes.status})`, pText);
-                    return JSON.parse(pText);
-                }
-                throw err;
-            }
-        }
-
         function getKey() {
             const key = document.getElementById("apiKey").value.trim();
             if (!key) {
-                showToast("Enter your Vidara API key first!", "bg-amber-600");
+                showToast("Enter Vidara API key!", "bg-amber-600");
                 throw new Error("Missing API key");
             }
             return key;
         }
 
         /**
-         * 1. Test Account Info
+         * Fetches JSON from Vidara with automatic CORS proxy fallback
          */
-        async function testAccountInfo() {
+        async function vidaraGet(targetUrl) {
+            const mode = document.getElementById("proxyMode").value;
+            logConsole("GET REQUEST", `${targetUrl} [Mode: ${mode}]`);
+
+            const tryDirect = async () => {
+                const res = await fetch(targetUrl);
+                const text = await res.text();
+                logConsole(`DIRECT RESPONSE (${res.status})`, text);
+                return JSON.parse(text);
+            };
+
+            const tryCorsProxy = async () => {
+                const proxied = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+                const res = await fetch(proxied);
+                const text = await res.text();
+                logConsole(`CORSPROXY RESPONSE (${res.status})`, text);
+                return JSON.parse(text);
+            };
+
+            const tryAllOrigins = async () => {
+                const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+                const res = await fetch(proxied);
+                const text = await res.text();
+                logConsole(`ALLORIGINS RESPONSE (${res.status})`, text);
+                return JSON.parse(text);
+            };
+
+            if (mode === "direct") return await tryDirect();
+            if (mode === "corsproxy") return await tryCorsProxy();
+            if (mode === "allorigins") return await tryAllOrigins();
+
+            // Auto fallback chain
             try {
-                const key = getKey();
-                const data = await smartFetch(`https://api.vidara.so/v1/user/info?api_key=${encodeURIComponent(key)}`);
-                if (data.status === 200) {
-                    showToast(`Connected: ${data.result?.username || "OK"}`, "bg-emerald-600");
-                } else {
-                    showToast(`API Returned Status ${data.status}: ${data.msg}`, "bg-red-600");
+                return await tryDirect();
+            } catch (e1) {
+                logConsole("Direct fetch failed (likely CORS), trying corsproxy.io...", e1.message);
+                try {
+                    return await tryCorsProxy();
+                } catch (e2) {
+                    logConsole("corsproxy.io failed, trying allorigins.win...", e2.message);
+                    return await tryAllOrigins();
                 }
-            } catch (e) {
-                showToast("Account Info Failed — Check Console", "bg-red-600");
-                logConsole("ERROR (Account Info)", e.message);
             }
         }
 
-        /**
-         * 2. Test Folder List
-         */
+        async function testAccountInfo() {
+            try {
+                const key = getKey();
+                const data = await vidaraGet(`https://api.vidara.so/v1/user/info?api_key=${encodeURIComponent(key)}`);
+                if (data.status === 200) {
+                    showToast(`OK: ${data.result?.username} (${data.result?.videos_total} videos)`, "bg-emerald-600");
+                } else {
+                    showToast(`API Error ${data.status}: ${data.msg}`, "bg-red-600");
+                }
+            } catch (e) {
+                showToast("Request Failed — Check Console", "bg-red-600");
+                logConsole("ERROR", e.message);
+            }
+        }
+
         async function testFolderList() {
             try {
                 const key = getKey();
-                const data = await smartFetch(`https://api.vidara.so/v1/folder/list?api_key=${encodeURIComponent(key)}`);
+                const data = await vidaraGet(`https://api.vidara.so/v1/folder/list?api_key=${encodeURIComponent(key)}`);
                 const folders = data?.result?.folders || [];
                 renderItems(folders.map(f => ({
                     badge: "FOLDER",
                     title: f.name,
+                    url: "",
                     sub: `fld_id: ${f.fld_id} • ${f.videos || 0} videos`
                 })));
-                showToast(`Loaded ${folders.length} folders`, "bg-amber-600");
+                showToast(`Found ${folders.length} folders`, "bg-amber-600");
             } catch (e) {
-                showToast("Folder List Failed — Check Console", "bg-red-600");
-                logConsole("ERROR (Folder List)", e.message);
+                showToast("Folder List Failed", "bg-red-600");
+                logConsole("ERROR", e.message);
             }
         }
 
-        /**
-         * 3. Test Video List
-         */
         async function testVideoList() {
             try {
                 const key = getKey();
-                const data = await smartFetch(`https://api.vidara.so/v1/video/list?api_key=${encodeURIComponent(key)}&page=1&limit=50`);
+                // Do not force status=active so all uploaded/encoding files show up
+                const data = await vidaraGet(`https://api.vidara.so/v1/video/list?api_key=${encodeURIComponent(key)}&page=1&limit=100`);
                 const videos = data?.result?.videos || [];
-                renderItems(videos.map(v => ({
-                    badge: v.status || "VIDEO",
-                    title: v.title,
-                    sub: `filecode: ${v.filecode} • Embed: https://vidara.so/e/${v.filecode}`
-                })));
-                showToast(`Loaded ${videos.length} videos`, "bg-blue-600");
+                renderItems(videos.map(v => {
+                    // Use exact link returned by Vidara API, or fallback to https://vidara.so/v/{filecode}
+                    const watchLink = v.link || `https://vidara.so/v/${v.filecode}`;
+                    return {
+                        badge: v.status || "VIDEO",
+                        title: v.title,
+                        url: watchLink,
+                        sub: `filecode: ${v.filecode} • ${watchLink}`
+                    };
+                }));
+                showToast(`Found ${videos.length} videos`, "bg-blue-600");
             } catch (e) {
-                showToast("Video List Failed — Check Console", "bg-red-600");
-                logConsole("ERROR (Video List)", e.message);
+                showToast("Video List Failed", "bg-red-600");
+                logConsole("ERROR", e.message);
             }
         }
 
-        /**
-         * 4. Test Upload Server Endpoint
-         */
         async function testUploadServer() {
             try {
                 const key = getKey();
-                const data = await smartFetch(`https://api.vidara.so/v1/upload/server?api_key=${encodeURIComponent(key)}`);
+                const data = await vidaraGet(`https://api.vidara.so/v1/upload/server?api_key=${encodeURIComponent(key)}`);
                 const srv = data?.result?.upload_server;
                 if (srv) {
+                    cachedUploadServer = srv;
+                    document.getElementById("uploadServerLabel").textContent = srv;
                     showToast(`Upload Server: ${srv}`, "bg-indigo-600");
                 } else {
-                    showToast("No upload_server returned", "bg-red-600");
+                    showToast("No upload_server in response", "bg-red-600");
                 }
             } catch (e) {
-                showToast("Upload Server Check Failed", "bg-red-600");
-                logConsole("ERROR (Upload Server)", e.message);
+                showToast("Failed to get upload server", "bg-red-600");
+                logConsole("ERROR", e.message);
             }
         }
 
-        /**
-         * Test A: Remote URL Upload
-         */
         async function testRemoteUpload() {
             try {
                 const key = getKey();
@@ -340,28 +310,27 @@
                 const targetUrl = urlInput.value.trim() || urlInput.placeholder;
                 const endpoint = `https://api.vidara.so/v1/upload/url?api_key=${encodeURIComponent(key)}&url=${encodeURIComponent(targetUrl)}`;
 
-                const data = await smartFetch(endpoint);
-                if (data.status === 200 && data.data?.filecode) {
-                    showToast(`Queued! Filecode: ${data.data.filecode}`, "bg-emerald-600");
+                const data = await vidaraGet(endpoint);
+                // Docs show /v1/upload/url returns data.data.filecode
+                const fc = data?.data?.filecode || data?.result?.filecode;
+                if (data.status === 200 && fc) {
+                    showToast(`Queued! Filecode: ${fc}`, "bg-emerald-600");
                 } else {
-                    showToast(`Remote Upload Error: ${data.msg || "Failed"}`, "bg-red-600");
+                    showToast(`Remote Upload Error: ${data.msg || "Check console"}`, "bg-red-600");
                 }
             } catch (e) {
-                showToast("Remote Upload Failed — Check Console", "bg-red-600");
-                logConsole("ERROR (Remote Upload)", e.message);
+                showToast("Remote Upload Failed", "bg-red-600");
+                logConsole("ERROR", e.message);
             }
         }
 
-        /**
-         * Test B: Local Multipart File Upload
-         */
         async function testLocalUpload() {
             const fileInput = document.getElementById("localFileInput");
             const file = fileInput.files?.[0];
             const btn = document.getElementById("localUploadBtn");
 
             if (!file) {
-                showToast("Choose a small video file first!", "bg-amber-600");
+                showToast("Select a video file first!", "bg-amber-600");
                 return;
             }
 
@@ -370,53 +339,77 @@
 
             try {
                 const key = getKey();
-                // Step 1: Get dynamic upload server URL
-                const srvData = await smartFetch(`https://api.vidara.so/v1/upload/server?api_key=${encodeURIComponent(key)}`);
-                const uploadServer = srvData?.result?.upload_server;
-                if (!uploadServer) {
-                    throw new Error("Could not get upload_server from /v1/upload/server");
-                }
+                // Refresh upload server
+                try {
+                    const srvData = await vidaraGet(`https://api.vidara.so/v1/upload/server?api_key=${encodeURIComponent(key)}`);
+                    if (srvData?.result?.upload_server) {
+                        cachedUploadServer = srvData.result.upload_server;
+                        document.getElementById("uploadServerLabel").textContent = cachedUploadServer;
+                    }
+                } catch (_) {}
 
-                // Step 2: Upload file via FormData (Note: Vidara docs show both 'key' and 'api_key' in examples, so we include both)
+                // Per Vidara Upload Video docs: parameter name is "key" and "file"
                 const formData = new FormData();
-                formData.append("api_key", key);
                 formData.append("key", key);
                 formData.append("file", file);
 
-                logConsole("MULTIPART UPLOAD START", `POST ${uploadServer} | File: ${file.name} (${file.size} bytes)`);
+                logConsole("POST UPLOAD", `POST ${cachedUploadServer} | key=${key.slice(0, 6)}... | file=${file.name} (${file.size} bytes)`);
 
-                const res = await fetch(uploadServer, {
+                const res = await fetch(cachedUploadServer, {
                     method: "POST",
                     body: formData
                 });
                 const rawText = await res.text();
-                logConsole(`UPLOAD SERVER RESPONSE (${res.status})`, rawText);
+                logConsole(`UPLOAD RESPONSE (${res.status})`, rawText);
 
                 const parsed = JSON.parse(rawText);
                 if (parsed.filecode) {
-                    showToast(`Uploaded! Filecode: ${parsed.filecode}`, "bg-emerald-600");
+                    showToast(`Success! Filecode: ${parsed.filecode}`, "bg-emerald-600");
                 } else {
-                    showToast("Upload finished but no filecode returned", "bg-amber-600");
+                    showToast("Upload returned no filecode", "bg-amber-600");
                 }
             } catch (e) {
-                showToast("Local Upload Failed — Check Console", "bg-red-600");
-                logConsole("ERROR (Local Upload)", `${e.name}: ${e.message}`);
+                showToast("JS Fetch Blocked by CORS? Try Native Form POST!", "bg-red-600");
+                logConsole("UPLOAD FETCH ERROR", `${e.name}: ${e.message}\nTip: Click 'Native Form POST' button next to it to upload without browser CORS restrictions.`);
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Run Local File Upload";
+                btn.textContent = "JS Fetch Upload";
             }
         }
 
         /**
-         * Render parsed items in the left preview card
+         * Uses a real HTML <form method="POST" enctype="multipart/form-data"> as shown in Vidara docs.
+         * Native HTML form submissions completely bypass browser CORS preflight blocks.
          */
+        function submitNativeFormUpload() {
+            const fileInput = document.getElementById("localFileInput");
+            if (!fileInput.files || fileInput.files.length === 0) {
+                showToast("Select a video file first!", "bg-amber-600");
+                return;
+            }
+            const key = getKey();
+            const form = document.getElementById("nativeVidaraForm");
+            form.action = cachedUploadServer;
+            document.getElementById("nativeApiKey").value = key;
+            document.getElementById("nativeKey").value = key;
+
+            // Move file input temporarily into form, submit to new tab, then move back
+            const parent = fileInput.parentNode;
+            const nextSibling = fileInput.nextSibling;
+            fileInput.name = "file";
+            form.appendChild(fileInput);
+            logConsole("NATIVE FORM POST", `Submitting multipart form directly to ${cachedUploadServer} (opens JSON response in new tab)`);
+            form.submit();
+            parent.insertBefore(fileInput, nextSibling);
+        }
+
         function renderItems(items) {
             const box = document.getElementById("parsedResults");
             const badge = document.getElementById("itemCountBadge");
             badge.textContent = `${items.length} items`;
 
             if (items.length === 0) {
-                box.innerHTML = '<p class="text-slate-500 italic py-8 text-center">No items returned in result.</p>';
+                box.innerHTML = '<p class="text-slate-500 italic py-8 text-center">No items returned.</p>';
                 return;
             }
 
@@ -424,6 +417,7 @@
                 <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
                     <div class="flex justify-between items-center">
                         <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">${item.badge}</span>
+                        ${item.url ? `<a href="${item.url}" target="_blank" class="text-[10px] text-blue-400 hover:underline font-bold">Open Link ↗</a>` : ""}
                     </div>
                     <div class="font-bold text-white truncate">${item.title}</div>
                     <div class="text-[10px] font-mono text-slate-400 truncate">${item.sub}</div>
