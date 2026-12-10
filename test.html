@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vidara API Diagnostic & Upload Tester v2</title>
+    <title>Vidara API Diagnostic & Upload Tester v3</title>
+    <script src="https://js.puter.com/v2/"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
@@ -24,10 +25,10 @@
         <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                    VIDARA API TESTER v2
+                    VIDARA API TESTER v3
                 </h1>
                 <p class="text-xs text-slate-400 mt-1">
-                    Fixed endpoints, exact Vidara URL formats, CORS fallback & native form upload
+                    Updated CORS proxy chain (CodeTabs → AllOrigins → Puter) + Native Form Upload
                 </p>
             </div>
             <button onclick="clearConsole()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-[10px] font-bold uppercase tracking-wider text-slate-300 border border-slate-700">
@@ -46,13 +47,14 @@
                 </div>
                 <div>
                     <label for="proxyMode" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                        Connection Mode
+                        Connection Route
                     </label>
                     <select id="proxyMode" class="w-full p-3 rounded-xl text-xs font-bold cursor-pointer">
-                        <option value="auto">Auto (Direct Fetch → CORS Proxy)</option>
-                        <option value="direct">Direct Browser Fetch Only</option>
-                        <option value="corsproxy">CORS Proxy (corsproxy.io)</option>
-                        <option value="allorigins">CORS Proxy (allorigins.win)</option>
+                        <option value="auto">Auto Cascade (CodeTabs → AllOrigins → Puter)</option>
+                        <option value="codetabs">CodeTabs Proxy (api.codetabs.com)</option>
+                        <option value="allorigins">AllOrigins Proxy (api.allorigins.win)</option>
+                        <option value="puter">Puter Net Fetch (puter.net.fetch)</option>
+                        <option value="direct">Direct Browser Fetch</option>
                     </select>
                 </div>
             </div>
@@ -96,7 +98,6 @@
                     <span id="uploadServerLabel" class="text-[10px] font-mono text-slate-400">https://s1.vidara.so/api/upload</span>
                 </div>
 
-                <!-- Standard JS Fetch Upload -->
                 <div class="space-y-2">
                     <input type="file" id="localFileInput" accept="video/*" class="w-full p-2 rounded-xl text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[10px] file:font-black file:uppercase file:bg-blue-600 file:text-white">
                     <div class="grid grid-cols-2 gap-2">
@@ -109,7 +110,7 @@
                     </div>
                 </div>
 
-                <!-- Hidden native form matching Vidara docs exactly -->
+                <!-- Hidden native form matching Vidara docs -->
                 <form id="nativeVidaraForm" method="POST" enctype="multipart/form-data" action="https://s1.vidara.so/api/upload" target="_blank" class="hidden">
                     <input type="hidden" name="api_key" id="nativeApiKey">
                     <input type="hidden" name="key" id="nativeKey">
@@ -182,65 +183,74 @@
         }
 
         /**
-         * Fetches JSON from Vidara with automatic CORS proxy fallback
+         * Executes a GET request through a specific transport route and validates JSON
          */
+        async function fetchViaRoute(route, targetUrl) {
+            let res, text;
+            if (route === "codetabs") {
+                res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`);
+                text = await res.text();
+            } else if (route === "allorigins") {
+                res = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`);
+                text = await res.text();
+            } else if (route === "puter") {
+                if (typeof puter === "undefined" || !puter?.net?.fetch) {
+                    throw new Error("Puter SDK not loaded");
+                }
+                res = await puter.net.fetch(targetUrl);
+                text = await res.text();
+            } else {
+                res = await fetch(targetUrl);
+                text = await res.text();
+            }
+
+            logConsole(`${route.toUpperCase()} RESPONSE (${res.status})`, text);
+            if (!res.ok) {
+                throw new Error(`HTTP ${res.status} via ${route}`);
+            }
+
+            const json = JSON.parse(text);
+            // Ensure it's a valid Vidara response (has msg or result or data or status===200)
+            if (json.success === false) {
+                throw new Error(json.error || json.message || "Proxy rejected request");
+            }
+            return json;
+        }
+
         async function vidaraGet(targetUrl) {
             const mode = document.getElementById("proxyMode").value;
-            logConsole("GET REQUEST", `${targetUrl} [Mode: ${mode}]`);
+            logConsole("GET REQUEST", `${targetUrl} [Route: ${mode}]`);
 
-            const tryDirect = async () => {
-                const res = await fetch(targetUrl);
-                const text = await res.text();
-                logConsole(`DIRECT RESPONSE (${res.status})`, text);
-                return JSON.parse(text);
-            };
+            if (mode !== "auto") {
+                return await fetchViaRoute(mode, targetUrl);
+            }
 
-            const tryCorsProxy = async () => {
-                const proxied = `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
-                const res = await fetch(proxied);
-                const text = await res.text();
-                logConsole(`CORSPROXY RESPONSE (${res.status})`, text);
-                return JSON.parse(text);
-            };
-
-            const tryAllOrigins = async () => {
-                const proxied = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-                const res = await fetch(proxied);
-                const text = await res.text();
-                logConsole(`ALLORIGINS RESPONSE (${res.status})`, text);
-                return JSON.parse(text);
-            };
-
-            if (mode === "direct") return await tryDirect();
-            if (mode === "corsproxy") return await tryCorsProxy();
-            if (mode === "allorigins") return await tryAllOrigins();
-
-            // Auto fallback chain
-            try {
-                return await tryDirect();
-            } catch (e1) {
-                logConsole("Direct fetch failed (likely CORS), trying corsproxy.io...", e1.message);
+            const routes = ["codetabs", "allorigins", "puter", "direct"];
+            let lastErr = null;
+            for (const route of routes) {
                 try {
-                    return await tryCorsProxy();
-                } catch (e2) {
-                    logConsole("corsproxy.io failed, trying allorigins.win...", e2.message);
-                    return await tryAllOrigins();
+                    const data = await fetchViaRoute(route, targetUrl);
+                    return data;
+                } catch (err) {
+                    lastErr = err;
+                    logConsole(`Route '${route}' failed, trying next...`, err.message);
                 }
             }
+            throw lastErr || new Error("All proxy routes failed");
         }
 
         async function testAccountInfo() {
             try {
                 const key = getKey();
                 const data = await vidaraGet(`https://api.vidara.so/v1/user/info?api_key=${encodeURIComponent(key)}`);
-                if (data.status === 200) {
-                    showToast(`OK: ${data.result?.username} (${data.result?.videos_total} videos)`, "bg-emerald-600");
+                if (data.status === 200 && data.result) {
+                    showToast(`OK: ${data.result.username} (${data.result.videos_total} videos)`, "bg-emerald-600");
                 } else {
-                    showToast(`API Error ${data.status}: ${data.msg}`, "bg-red-600");
+                    showToast(`API Error ${data.status || ""}: ${data.msg || "Check console"}`, "bg-red-600");
                 }
             } catch (e) {
                 showToast("Request Failed — Check Console", "bg-red-600");
-                logConsole("ERROR", e.message);
+                logConsole("FINAL ERROR", e.message);
             }
         }
 
@@ -258,18 +268,16 @@
                 showToast(`Found ${folders.length} folders`, "bg-amber-600");
             } catch (e) {
                 showToast("Folder List Failed", "bg-red-600");
-                logConsole("ERROR", e.message);
+                logConsole("FINAL ERROR", e.message);
             }
         }
 
         async function testVideoList() {
             try {
                 const key = getKey();
-                // Do not force status=active so all uploaded/encoding files show up
                 const data = await vidaraGet(`https://api.vidara.so/v1/video/list?api_key=${encodeURIComponent(key)}&page=1&limit=100`);
                 const videos = data?.result?.videos || [];
                 renderItems(videos.map(v => {
-                    // Use exact link returned by Vidara API, or fallback to https://vidara.so/v/{filecode}
                     const watchLink = v.link || `https://vidara.so/v/${v.filecode}`;
                     return {
                         badge: v.status || "VIDEO",
@@ -281,7 +289,7 @@
                 showToast(`Found ${videos.length} videos`, "bg-blue-600");
             } catch (e) {
                 showToast("Video List Failed", "bg-red-600");
-                logConsole("ERROR", e.message);
+                logConsole("FINAL ERROR", e.message);
             }
         }
 
@@ -299,7 +307,7 @@
                 }
             } catch (e) {
                 showToast("Failed to get upload server", "bg-red-600");
-                logConsole("ERROR", e.message);
+                logConsole("FINAL ERROR", e.message);
             }
         }
 
@@ -311,7 +319,6 @@
                 const endpoint = `https://api.vidara.so/v1/upload/url?api_key=${encodeURIComponent(key)}&url=${encodeURIComponent(targetUrl)}`;
 
                 const data = await vidaraGet(endpoint);
-                // Docs show /v1/upload/url returns data.data.filecode
                 const fc = data?.data?.filecode || data?.result?.filecode;
                 if (data.status === 200 && fc) {
                     showToast(`Queued! Filecode: ${fc}`, "bg-emerald-600");
@@ -320,7 +327,7 @@
                 }
             } catch (e) {
                 showToast("Remote Upload Failed", "bg-red-600");
-                logConsole("ERROR", e.message);
+                logConsole("FINAL ERROR", e.message);
             }
         }
 
@@ -339,7 +346,6 @@
 
             try {
                 const key = getKey();
-                // Refresh upload server
                 try {
                     const srvData = await vidaraGet(`https://api.vidara.so/v1/upload/server?api_key=${encodeURIComponent(key)}`);
                     if (srvData?.result?.upload_server) {
@@ -348,7 +354,6 @@
                     }
                 } catch (_) {}
 
-                // Per Vidara Upload Video docs: parameter name is "key" and "file"
                 const formData = new FormData();
                 formData.append("key", key);
                 formData.append("file", file);
@@ -369,18 +374,14 @@
                     showToast("Upload returned no filecode", "bg-amber-600");
                 }
             } catch (e) {
-                showToast("JS Fetch Blocked by CORS? Try Native Form POST!", "bg-red-600");
-                logConsole("UPLOAD FETCH ERROR", `${e.name}: ${e.message}\nTip: Click 'Native Form POST' button next to it to upload without browser CORS restrictions.`);
+                showToast("JS Fetch Blocked by CORS — Use 'Native Form POST'!", "bg-red-600");
+                logConsole("UPLOAD FETCH ERROR", `${e.name}: ${e.message}\nClick 'Native Form POST' right next to it — it submits a standard HTML form directly to ${cachedUploadServer} with zero CORS restrictions.`);
             } finally {
                 btn.disabled = false;
                 btn.textContent = "JS Fetch Upload";
             }
         }
 
-        /**
-         * Uses a real HTML <form method="POST" enctype="multipart/form-data"> as shown in Vidara docs.
-         * Native HTML form submissions completely bypass browser CORS preflight blocks.
-         */
         function submitNativeFormUpload() {
             const fileInput = document.getElementById("localFileInput");
             if (!fileInput.files || fileInput.files.length === 0) {
@@ -393,12 +394,11 @@
             document.getElementById("nativeApiKey").value = key;
             document.getElementById("nativeKey").value = key;
 
-            // Move file input temporarily into form, submit to new tab, then move back
             const parent = fileInput.parentNode;
             const nextSibling = fileInput.nextSibling;
             fileInput.name = "file";
             form.appendChild(fileInput);
-            logConsole("NATIVE FORM POST", `Submitting multipart form directly to ${cachedUploadServer} (opens JSON response in new tab)`);
+            logConsole("NATIVE FORM POST", `Submitting multipart form directly to ${cachedUploadServer} (opens response in new tab)`);
             form.submit();
             parent.insertBefore(fileInput, nextSibling);
         }
