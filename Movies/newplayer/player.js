@@ -29,6 +29,30 @@ const movieDatabase = {
     }
   ]
 },
+    "before-i-go-to-sleep": {
+  "title": "Before I Go to Sleep",
+  "img": "https://image.tmdb.org/t/p/w500/1sSWpTupVixOanIpZdLGzsKvcZS.jpg",
+  "year": "2014",
+  "genre": "Thriller, Mystery",
+  "tmdb": "204922",
+  "imdb": "tt1726592",
+  "isSeries": false,
+  "src": "https://vidara.to/7tKpdW0C4s4G",
+  "servers": [
+    {
+      "name": "Server 1",
+      "src": "https://vidara.to/7tKpdW0C4s4G"
+    },
+    {
+      "name": "Server 2",
+      "src": "https://player.abyssplayer.com/V9JNQCDmzB"
+    },
+    {
+      "name": "Server 3 (HDPlay4u)",
+      "src": "https://hdplay4u.tv/tt1726592"
+    }
+  ]
+},
     "mookuthi-amman-2": {
   "title": "Mookuthi Amman 2",
   "img": "https://image.tmdb.org/t/p/w500/48gNsyQg8CCTdcGEcqIdXiZWqIu.jpg",
