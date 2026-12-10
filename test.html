@@ -241,6 +241,21 @@
                 </div>
             </div>
 
+            <!-- IMDb ID & HDPlay4u Default Server Bar -->
+            <div class="bg-purple-500/10 p-3.5 rounded-2xl border border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2 flex-grow">
+                    <label for="mImdb" class="text-[10px] font-black text-purple-300 uppercase whitespace-nowrap">IMDb ID:</label>
+                    <input type="text" id="mImdb" oninput="syncHdPlay4uServer(true)" placeholder="tt1726592" class="w-36 p-2 rounded-xl text-xs font-mono">
+                    <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] font-bold text-purple-200 select-none ml-1">
+                        <input type="checkbox" id="chkAutoHdPlay4u" checked onchange="syncHdPlay4uServer(true)" class="w-3.5 h-3.5 rounded accent-purple-500 cursor-pointer">
+                        <span>Auto HDPlay4u</span>
+                    </label>
+                </div>
+                <button type="button" onclick="syncHdPlay4uServer(true)" class="bg-purple-600 hover:bg-purple-500 text-white px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-wider">
+                    ⚡ Sync HDPlay4u
+                </button>
+            </div>
+
             <!-- MULTI-SERVER SECTION -->
             <div class="bg-slate-900/90 p-4 rounded-2xl border border-slate-800 space-y-4">
                 <div class="flex flex-wrap justify-between items-center gap-2">
@@ -343,6 +358,8 @@ const GENRE_MAP = {
 
 let currentSeasons = [];
 let selectedMovie = null;
+let selectedSeasonNum = null;
+let selectedSeasonEpCount = 0;
 let currentFolderId = null;
 
 // Vidara state
@@ -354,7 +371,7 @@ let vidaraSearchTimer = null;
 let uploadMode = 'first';
 let hasLoadedFullExistingObj = false;
 
-// Each server holds: { name: "Server 1", mode: "single" | "episodes", src: "", episodes: [] }
+// Each server holds: { name: "Server 1", mode: "single" | "episodes", src: "", episodes: [], isHdPlay4u?: boolean }
 let servers = [
     { name: "Server 1", mode: "single", src: "", episodes: [] }
 ];
@@ -383,9 +400,6 @@ function copyText(id) {
     showToast("Copied to Clipboard!", "bg-emerald-600");
 }
 
-/**
- * Safe response parser so empty 200/204/401 streams never throw ReadableStream JSON errors
- */
 async function safeParseResponse(res) {
     let rawText = "";
     try {
@@ -452,9 +466,6 @@ async function fetchAbyssJwtToken() {
     }
 }
 
-/**
- * Switch between First Time Upload & Already Uploaded (Add Server)
- */
 function setUploadMode(mode) {
     uploadMode = mode;
     const isExisting = mode === 'existing';
@@ -629,15 +640,18 @@ function parseExistingJS() {
         document.getElementById('mGenre').value = parsed.genre || "";
         document.getElementById('mImg').value = parsed.img || "";
         document.getElementById('mTmdb').value = parsed.tmdb || "";
+        if (parsed.imdb) document.getElementById('mImdb').value = parsed.imdb;
 
         if (Array.isArray(parsed.servers) && parsed.servers.length > 0) {
             servers = parsed.servers.map((s, i) => {
                 const hasEps = Array.isArray(s.episodes) && s.episodes.length > 0;
+                const isHd = /hdplay4u\.tv/i.test(s.src || '') || (hasEps && /hdplay4u\.tv/i.test(s.episodes[0] || ''));
                 return {
                     name: s.name || `Server ${i + 1}`,
                     mode: hasEps ? 'episodes' : 'single',
                     src: s.src || "",
-                    episodes: hasEps ? [...s.episodes] : []
+                    episodes: hasEps ? [...s.episodes] : [],
+                    isHdPlay4u: isHd
                 };
             });
         } else {
@@ -670,6 +684,8 @@ function toggleType() {
     const isSeries = document.getElementById('contentType').value === 'series';
     document.getElementById('seasonWrapper').classList.add('hidden');
     document.getElementById('tmdbResults').innerHTML = '<p class="text-slate-600 text-xs italic py-10 w-full text-center">Type title or ID to search...</p>';
+    selectedSeasonNum = null;
+    selectedSeasonEpCount = 0;
     
     if (uploadMode === 'first' && servers.length === 1 && !servers[0].src && servers[0].episodes.length === 0) {
         servers[0].mode = isSeries ? 'episodes' : 'single';
@@ -679,6 +695,7 @@ function toggleType() {
     currentFolderId = null;
     fetchAbyss();
     fetchVidara(currentVidaraFolderId);
+    syncHdPlay4uServer(false);
     updateOutputs();
 }
 
@@ -686,6 +703,92 @@ function clearEps() {
     servers[activeServerIndex].episodes = [];
     document.getElementById('mEpisodes').value = '';
     updateOutputs();
+}
+
+/**
+ * ==========================================
+ * DEFAULT HDPLAY4U SERVER AUTO-GENERATOR
+ * Movie:  https://hdplay4u.tv/{imdbId}
+ * Series: https://hdplay4u.tv/series/{imdbId}/s-{01}/ep-{01..N}
+ * ==========================================
+ */
+function pad2(num) {
+    return String(num).padStart(2, '0');
+}
+
+function buildHdPlay4uPayload(imdbId, isSeries, seasonNum, epCount) {
+    const cleanImdb = imdbId.trim();
+    if (!isSeries) {
+        return {
+            mode: 'single',
+            src: `https://hdplay4u.tv/${cleanImdb}`,
+            episodes: []
+        };
+    }
+
+    const sNum = Number(seasonNum) || 1;
+    const totalEps = Math.max(Number(epCount) || 1, 1);
+    const epUrls = [];
+    for (let ep = 1; ep <= totalEps; ep++) {
+        epUrls.push(`https://hdplay4u.tv/series/${cleanImdb}/s-${pad2(sNum)}/ep-${pad2(ep)}`);
+    }
+    return {
+        mode: 'episodes',
+        src: '',
+        episodes: epUrls
+    };
+}
+
+function syncHdPlay4uServer(notify = false) {
+    const autoEnabled = document.getElementById('chkAutoHdPlay4u').checked;
+    const imdbId = document.getElementById('mImdb').value.trim();
+    const isSeries = document.getElementById('contentType').value === 'series';
+
+    // Locate existing HDPlay4u server if present
+    let hdIdx = servers.findIndex(s => s.isHdPlay4u || /hdplay4u/i.test(s.name) || /hdplay4u\.tv/i.test(s.src || '') || (s.episodes && /hdplay4u\.tv/i.test(s.episodes[0] || '')));
+
+    if (!autoEnabled || !imdbId) {
+        if (hdIdx !== -1 && !autoEnabled) {
+            servers.splice(hdIdx, 1);
+            if (servers.length === 0) {
+                servers.push({ name: "Server 1", mode: isSeries ? 'episodes' : 'single', src: "", episodes: [] });
+            }
+            activeServerIndex = Math.min(activeServerIndex, servers.length - 1);
+            renderServerTabs();
+            updateOutputs();
+        }
+        return;
+    }
+
+    // Ensure Vidara (Server 1) & Abyss (Server 2) slots exist first so HDPlay4u becomes Server 3 by default
+    const defaultMode = isSeries ? 'episodes' : 'single';
+    if (!servers[0]) servers[0] = { name: "Server 1", mode: defaultMode, src: "", episodes: [] };
+    if (!servers[1]) servers[1] = { name: "Server 2", mode: defaultMode, src: "", episodes: [] };
+
+    const payload = buildHdPlay4uPayload(imdbId, isSeries, selectedSeasonNum, selectedSeasonEpCount);
+
+    if (hdIdx === -1) {
+        const nextNum = servers.length + 1;
+        servers.push({
+            name: `Server ${nextNum} (HDPlay4u)`,
+            mode: payload.mode,
+            src: payload.src,
+            episodes: payload.episodes,
+            isHdPlay4u: true
+        });
+        hdIdx = servers.length - 1;
+    } else {
+        servers[hdIdx].mode = payload.mode;
+        servers[hdIdx].src = payload.src;
+        servers[hdIdx].episodes = payload.episodes;
+        servers[hdIdx].isHdPlay4u = true;
+    }
+
+    renderServerTabs();
+    updateOutputs();
+    if (notify) {
+        showToast(`Synced HDPlay4u (${imdbId})!`, "bg-purple-600");
+    }
 }
 
 /**
@@ -1051,7 +1154,7 @@ function importAllVidaraFolder() {
 
 /**
  * ==========================================
- * TMDB SEARCH & METADATA
+ * TMDB SEARCH & METADATA (+ EXTERNAL IMDB ID)
  * ==========================================
  */
 async function searchTMDB() {
@@ -1107,12 +1210,19 @@ async function searchTMDB() {
 async function selectMovie(item, poster, year) {
     selectedMovie = item;
     hasLoadedFullExistingObj = false;
+    selectedSeasonNum = null;
+    selectedSeasonEpCount = 0;
+
     const title = item.title || item.name;
+    const isSeries = document.getElementById('contentType').value === 'series';
+    const tmdbType = isSeries ? 'tv' : 'movie';
+
     document.getElementById('mName').value = title;
     document.getElementById('mImg').value = poster;
     document.getElementById('mYear').value = year;
     document.getElementById('mTmdb').value = item.id;
     document.getElementById('mId').value = title.toLowerCase().replace(/[^a-z0-9]/g, '-').replace(/-+/g, '-');
+    document.getElementById('mImdb').value = '';
 
     let genreNames = [];
     if (item.genres) {
@@ -1122,10 +1232,16 @@ async function selectMovie(item, poster, year) {
     }
     document.getElementById('mGenre').value = genreNames.join(", ");
 
-    if (document.getElementById('contentType').value === 'series') {
-        try {
-            const res = await puter.net.fetch(`https://api.themoviedb.org/3/tv/${item.id}?api_key=${TMDB_API}`);
-            const data = await safeParseResponse(res);
+    try {
+        const res = await puter.net.fetch(`https://api.themoviedb.org/3/${tmdbType}/${item.id}?api_key=${TMDB_API}&append_to_response=external_ids`);
+        const data = await safeParseResponse(res);
+
+        const imdbId = data?.external_ids?.imdb_id || data?.imdb_id || '';
+        if (imdbId) {
+            document.getElementById('mImdb').value = imdbId;
+        }
+
+        if (isSeries) {
             currentSeasons = data.seasons || [];
             const picker = document.getElementById('seasonPicker');
             picker.innerHTML = '<option value="">-- Choose Season --</option>';
@@ -1134,10 +1250,22 @@ async function selectMovie(item, poster, year) {
                 picker.innerHTML += `<option value="${s.season_number}">${s.name} (${s.episode_count} Eps)</option>`;
             });
             document.getElementById('seasonWrapper').classList.remove('hidden');
-        } catch (e) {
-            console.error("Season details fetch failed:", e);
+
+            // Default to Season 1 immediately if available
+            const firstSeason = currentSeasons.find(s => s.season_number === 1) || currentSeasons.find(s => s.season_number > 0);
+            if (firstSeason) {
+                selectedSeasonNum = firstSeason.season_number;
+                selectedSeasonEpCount = firstSeason.episode_count || 1;
+            }
         }
+
+        if (imdbId) {
+            syncHdPlay4uServer(true);
+        }
+    } catch (e) {
+        console.error("TMDB details/external_ids fetch failed:", e);
     }
+
     updateOutputs();
 }
 
@@ -1146,12 +1274,16 @@ function applySeason(num) {
     const s = currentSeasons.find(i => i.season_number == num);
     if (!s) return;
 
+    selectedSeasonNum = s.season_number;
+    selectedSeasonEpCount = s.episode_count || 1;
+
     document.getElementById('mName').value = `${selectedMovie.name} - Season ${num}`;
     document.getElementById('mId').value = `${selectedMovie.name.toLowerCase().replace(/[^a-z0-9]/g, '-')}-s${num}`;
     
     const seriesPoster = selectedMovie.poster_path ? IMG_BASE + selectedMovie.poster_path : document.getElementById('mImg').value;
     document.getElementById('mImg').value = s.poster_path ? (IMG_BASE + s.poster_path) : seriesPoster;
     
+    syncHdPlay4uServer(true);
     updateOutputs();
 }
 
@@ -1176,6 +1308,7 @@ function updateOutputs() {
     const img = document.getElementById('mImg').value;
     const year = document.getElementById('mYear').value;
     const tmdb = document.getElementById('mTmdb').value;
+    const imdb = document.getElementById('mImdb').value.trim();
     const genre = document.getElementById('mGenre').value;
     const isSeries = type === 'series';
 
@@ -1201,7 +1334,8 @@ function updateOutputs() {
         img: img, 
         year: year, 
         genre: genre, 
-        tmdb: tmdb, 
+        tmdb: tmdb,
+        ...(imdb ? { imdb: imdb } : {}),
         isSeries: isSeries
     };
 
