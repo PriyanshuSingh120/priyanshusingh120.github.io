@@ -53,6 +53,29 @@ const movieDatabase = {
     }
   ]
 },
+    "o-m-operation-mole": {
+  "title": "O.M: Operation Mole",
+  "img": "https://image.tmdb.org/t/p/w500/mDZvQNZbDe61PVkx6jTRWh1I4OQ.jpg",
+  "year": "2026",
+  "genre": "Crime, Action, Thriller",
+  "tmdb": "1384528",
+  "isSeries": false,
+  "src": "https://hdplay4u.tv/tt34515768",
+  "servers": [
+    {
+      "name": "Server 5 (HDPlay4u)",
+      "src": "https://hdplay4u.tv/tt34515768"
+    },
+    {
+      "name": "Server 2 (Abyss)",
+      "src": "https://player.abyssplayer.com/CSrY8PNFc"
+    },
+    {
+      "name": "Server 4 (FileMoon)",
+      "src": "https://filemoon.org/2WVGrwwBmkx7/embed"
+    }
+  ]
+},
     "mookuthi-amman-2": {
   "title": "Mookuthi Amman 2",
   "img": "https://image.tmdb.org/t/p/w500/48gNsyQg8CCTdcGEcqIdXiZWqIu.jpg",
