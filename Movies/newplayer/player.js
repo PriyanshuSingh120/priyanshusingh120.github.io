@@ -70,7 +70,11 @@ const movieDatabase = {
     {
       "name": "Server 2 (Smooth)",
       "src": "https://hdplay4u.tv/tt21357150"
-    }
+    },
+    {
+      "name": "Server 3",
+      "src": "https://player.abyssplayer.com/vTuxqkoB"
+    },
   ]
 },
     "o-m-operation-mole": {
