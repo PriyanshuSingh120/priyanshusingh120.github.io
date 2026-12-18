@@ -65,7 +65,7 @@ const movieDatabase = {
   "servers": [
     {
       "name": "Server 1",
-      "src": "https://player.abyssplayer.com/UvJVejRcZ"
+      "src": "https://vidara.to/v/hrt7ZMd54C2V" 
     },
     {
       "name": "Server 2 (Smooth)",
@@ -73,7 +73,7 @@ const movieDatabase = {
     },
     {
       "name": "Server 3",
-      "src": "https://player.abyssplayer.com/vTuxqkoB6"
+      "src": "https://player.abyssplayer.com/UvJVejRcZ"
     },
   ]
 },
