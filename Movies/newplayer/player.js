@@ -61,11 +61,11 @@ const movieDatabase = {
   "tmdb": "1003596",
   "imdb": "tt21357150",
   "isSeries": false,
-  "src": "https://vidara.to/v/hrt7ZMd54C2V",
+  "src": "https://vidara.to/e/hrt7ZMd54C2V",
   "servers": [
     {
-      "name": "Server 1",
-      "src": "https://vidara.to/v/hrt7ZMd54C2V" 
+      "name": "Server 1(Better Quality)",
+      "src": "https://vidara.to/e/hrt7ZMd54C2V" 
     },
     {
       "name": "Server 2 (Smooth)",
