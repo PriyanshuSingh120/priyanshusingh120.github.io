@@ -1804,29 +1804,58 @@ async function fetchMetaData(title, id, isSeries, updateTitle) {
     }
 }
 
+
 function generateRecommendations(currentId) {
     const grid = document.getElementById('recommendationGrid');
     if (!grid || typeof movieDatabase === 'undefined') return;
 
-    const keys = Object.keys(movieDatabase).filter(k => k !== currentId);
-    const shuffled = keys.sort(() => 0.5 - Math.random()).slice(0, 10);
-    grid.innerHTML = "";
+    const currentMovie = movieDatabase[currentId];
+    const currentGenres = (currentMovie && currentMovie.genre)
+        ? currentMovie.genre.toLowerCase().split(',').map(g => g.trim()).filter(Boolean)
+        : [];
+    const currentType = currentMovie
+        ? Boolean(currentMovie.isSeries || currentMovie.type === 'series' || (currentMovie.episodes && currentMovie.episodes.length > 0))
+        : null;
 
-    shuffled.forEach(k => {
+    // Prioritize titles sharing genres or type, then fill with shuffled picks
+    const allKeys = Object.keys(movieDatabase).filter(k => k !== currentId);
+    const scored = allKeys.map(k => {
         const item = movieDatabase[k];
         const isTv = Boolean(item.isSeries || item.type === 'series' || (item.episodes && item.episodes.length > 0));
+        const itemGenres = (item.genre || '').toLowerCase();
+        let score = Math.random(); // small jitter for variety
+
+        if (currentType !== null && isTv === currentType) score += 1.5;
+        currentGenres.forEach(g => {
+            if (itemGenres.includes(g)) score += 2;
+        });
+
+        return { key: k, item, isTv, score };
+    });
+
+    const picks = scored.sort((a, b) => b.score - a.score).slice(0, 20);
+    grid.innerHTML = "";
+
+    picks.forEach(({ key, item, isTv }) => {
         const card = document.createElement('a');
-        const finalHref = item.tmdb 
-            ? `player.html?id=${k}&tmdb=${item.tmdb}&type=${isTv ? 'series' : 'movie'}` 
-            : `player.html?id=${k}`;
+        const finalHref = item.tmdb
+            ? `player.html?id=${key}&tmdb=${item.tmdb}&type=${isTv ? 'series' : 'movie'}`
+            : `player.html?id=${key}`;
+        const yearText = item.year || (isTv ? 'Series' : 'Movie');
+        const typeLabel = isTv ? 'Series' : 'Movie';
+
         card.href = finalHref;
         card.className = 'movie-link';
         card.innerHTML = `
             <div class="movie-card">
                 <div class="movie-poster-container">
-                    <img src="${item.img}" class="movie-poster" loading="lazy">
+                    <span class="rec-badge">${typeLabel}</span>
+                    <img src="${item.img}" class="movie-poster" loading="lazy" alt="${item.title}">
                 </div>
-                <div class="movie-info"><h3>${item.title}</h3></div>
+                <div class="movie-info">
+                    <h3>${item.title}</h3>
+                    <p>${yearText} • ${typeLabel}</p>
+                </div>
             </div>
         `;
         grid.appendChild(card);
