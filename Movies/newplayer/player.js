@@ -61,7 +61,7 @@ const movieDatabase = {
   "tmdb": "1003596",
   "imdb": "tt21357150",
   "isSeries": false,
-  "src": "https://player.abyssplayer.com/UvJVejRcZ",
+  "src": "https://vidara.to/v/hrt7ZMd54C2V",
   "servers": [
     {
       "name": "Server 1",
