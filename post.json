@@ -1,0 +1,16 @@
+POST /IndexNow HTTP/1.1
+Content-Type: application/json; charset=utf-8
+Host: api.indexnow.org
+{
+  "host": "https://prigames.netlify.app/",
+  "key": "a5b0a8e67eef4599b67c136041232b3e",
+  "keyLocation": "https://prigames.netlify.app/a5b0a8e67eef4599b67c136041232b3e.txt",
+  "urlList": [
+      "https://prigames.netlify.app/projects",
+      "https://prigames.netlify.app/game%20files",
+      "https://prigames.netlify.app/sports/",
+      "https://prigames.netlify.app/online%20games",
+      "https://prigames.netlify.app/movies/",
+      "https://prigames.netlify.app/projects/codes/motion/"
+      ]
+}
