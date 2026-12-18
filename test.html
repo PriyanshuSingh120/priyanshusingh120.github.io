@@ -142,36 +142,69 @@
             <button id="copyUrlBtn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
               Copy URL
             </button>
+            <button id="loadIframeBtn" class="bg-red-600 hover:bg-red-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
+              Load in Player
+            </button>
           </div>
+          <p id="generatedUrl" class="text-[11px] font-mono text-emerald-400/90 bg-slate-900 rounded-lg px-2.5 py-1.5 break-all border border-slate-800"></p>
 
-          <div class="text-xs font-mono text-slate-300 bg-slate-900 rounded-lg p-3 break-all border border-slate-800/80">
-            <span class="text-slate-500 select-none">Generated URL: </span>
-            <span id="generatedUrl" class="text-amber-400">Select an episode below...</span>
+          <!-- Live Anivexa API Integration -->
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                id="anivexaBaseInput"
+                type="text"
+                value="https://cineview-anivexa.onrender.com"
+                class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-mono text-sky-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                placeholder="https://cineview-anivexa.onrender.com"
+              />
+              <select id="anivexaProviderSelect" class="bg-slate-900 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-sky-500 cursor-pointer">
+                <option value="animesalt">Provider: AnimeSalt</option>
+                <option value="pahenime">Provider: Pahenime</option>
+                <option value="anihq">Provider: AniHQ</option>
+                <option value="reanime">Provider: ReAnime</option>
+              </select>
+              <button id="testAnivexaBtn" class="bg-sky-600 hover:bg-sky-500 text-white text-xs font-medium px-3 py-2 rounded-lg transition cursor-pointer shrink-0">
+                Play via Anivexa
+              </button>
+            </div>
+            <p id="anivexaResult" class="hidden text-[11px] font-mono text-slate-300 bg-slate-900 rounded-lg p-2.5 break-all border border-slate-800"></p>
           </div>
           <p class="text-[11px] text-slate-500">
-            Note: Jikan API only supplies metadata (<code class="text-slate-400">mal_id</code>, episodes, titles, images). Plug your own embed server template above to preview the exact URL CineView will pass to <code class="text-slate-400">&lt;iframe&gt;</code>.
+            Note: Anivexa requires an <code class="text-slate-400">AniList ID</code> (switch Source to <strong>AniList</strong> for best match). First request may take ~30s while Render wakes up.
           </p>
         </div>
 
-        <!-- Synopsis -->
-        <div>
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h3>
-          <p id="modalSynopsis" class="text-sm text-slate-300 leading-relaxed"></p>
-        </div>
-
-        <!-- Episodes Grid -->
-        <div>
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Episodes <span id="episodeCountBadge" class="ml-1 text-slate-500"></span>
-            </h3>
-            <div class="flex items-center gap-2">
-              <button id="prevEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1 rounded-lg cursor-pointer">← Prev 100</button>
-              <button id="nextEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Next 100 →</button>
-            </div>
+          <!-- Live Iframe Preview -->
+          <div id="iframeWrapper" class="hidden w-full aspect-video bg-black rounded-xl overflow-hidden border border-slate-800">
+            <iframe
+              id="playerIframe"
+              src=""
+              class="w-full h-full border-0"
+              allowfullscreen
+              allow="autoplay; encrypted-media; picture-in-picture"
+            ></iframe>
           </div>
-          <div id="episodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-64 overflow-y-auto pr-1">
-            <!-- Episode buttons injected here -->
+
+          <!-- Synopsis -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Synopsis</h3>
+            <p id="modalSynopsis" class="text-xs sm:text-sm text-slate-300 leading-relaxed">Loading...</p>
+          </div>
+
+          <!-- Episode List -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Episodes</h3>
+                <span id="episodeCountBadge" class="text-[11px] font-mono text-slate-500"></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="prevEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Prev</button>
+                <button id="nextEpPage" class="hidden bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs px-2.5 py-1 rounded-lg cursor-pointer">Next</button>
+              </div>
+            </div>
+            <div id="episodesList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
           </div>
         </div>
 
@@ -215,8 +248,15 @@
     const embedTemplateInput = document.getElementById("embedTemplateInput");
     const generatedUrlEl = document.getElementById("generatedUrl");
     const copyUrlBtn = document.getElementById("copyUrlBtn");
+    const loadIframeBtn = document.getElementById("loadIframeBtn");
+    const iframeWrapper = document.getElementById("iframeWrapper");
+    const playerIframe = document.getElementById("playerIframe");
+    const anivexaBaseInput = document.getElementById("anivexaBaseInput");
+    const anivexaProviderSelect = document.getElementById("anivexaProviderSelect");
+    const testAnivexaBtn = document.getElementById("testAnivexaBtn");
+    const anivexaResult = document.getElementById("anivexaResult");
 
-    // Helper: Show inline error/notice banner (no alert())
+    // Helper: Show non-blocking notice banner
     function showNotice(message) {
       noticeText.textContent = message;
       noticeBanner.classList.remove("hidden");
@@ -373,7 +413,8 @@
           const json = await anilistFetch(gql, vars);
           normalized = (json.data?.Page?.media || []).map((a) => ({
             id: a.idMal || a.id,
-            idLabel: a.idMal ? `MAL #${a.idMal}` : `AL #${a.id}`,
+            anilistId: a.id,
+            idLabel: `AL #${a.id}`,
             source: "anilist",
             title: a.title?.english || a.title?.romaji,
             poster: a.coverImage?.large,
@@ -504,17 +545,15 @@
       generatedUrlEl.textContent = finalUrl;
     }
 
-    // Copy generated URL (iFrame-safe fallback using execCommand)
-    copyUrlBtn.addEventListener("click", () => {
-      const text = generatedUrlEl.textContent;
-      const temp = document.createElement("textarea");
-      temp.value = text;
-      document.body.appendChild(temp);
-      temp.select();
-      document.execCommand("copy");
-      document.body.removeChild(temp);
-      copyUrlBtn.textContent = "Copied!";
-      setTimeout(() => (copyUrlBtn.textContent = "Copy URL"), 1500);
+    // Load the generated URL into the live iframe preview
+    loadIframeBtn.addEventListener("click", () => {
+      const url = generatedUrlEl.textContent.trim();
+      if (!url || !url.startsWith("http")) {
+        showNotice("Please enter a valid http/https embed URL template first.");
+        return;
+      }
+      iframeWrapper.classList.remove("hidden");
+      playerIframe.src = url;
     });
 
     // Event listeners
@@ -554,66 +593,84 @@
       loadList("now");
     });
 
-    function setActiveFilter(activeBtn) {
-      document.querySelectorAll(".filter-btn").forEach((btn) => {
-        btn.className = "filter-btn bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
-      });
-      if (activeBtn) {
-        activeBtn.className = "filter-btn bg-red-600 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-xl transition cursor-pointer";
-      }
-    }
-
-    document.getElementById("btnAiring").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("/top/anime?filter=airing&limit=20");
-    });
-    document.getElementById("btnTop").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("/top/anime?limit=20");
-    });
-    document.getElementById("btnUpcoming").addEventListener("click", (e) => {
-      setActiveFilter(e.target);
-      loadList("/seasons/now?limit=20");
-    });
-
+    // Audio language toggle buttons
     document.querySelectorAll(".audio-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentAudio = btn.dataset.audio;
         document.querySelectorAll(".audio-btn").forEach((b) => {
           b.className = "audio-btn bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-lg cursor-pointer";
         });
-        btn.className = "audio-btn bg-red-600 text-white text-xs px-3 py-1 rounded-lg cursor-pointer";
-        updateGeneratedUrl();
-      });
+    // Fetch playable stream/embed from your live Anivexa API on Render
+    testAnivexaBtn.addEventListener("click", async () => {
+      const base = anivexaBaseInput.value.trim().replace(/\/$/, "");
+      const provider = anivexaProviderSelect.value;
+      const targetId = currentAnime?.anilistId || currentAnime?.id;
+      const track = currentAudio === "sub" ? "sub" : "dub";
+
+      if (!base || !targetId) {
+        anivexaResult.textContent = "Enter your Anivexa URL and select an anime first.";
+        anivexaResult.classList.remove("hidden");
+        return;
+      }
+
+      const watchUrl = `${base}/watch/${provider}/${targetId}/${track}/${provider}-${currentEpisode}`;
+      anivexaResult.classList.remove("hidden");
+      anivexaResult.textContent = `Fetching ${watchUrl} ...`;
+
+      try {
+        const res = await fetch(watchUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Find the first playable embed or stream URL returned by Anivexa
+        const firstEmbed =
+          data?.embed ||
+          data?.sources?.find((s) => s.embed)?.embed ||
+          data?.servers?.find((s) => s.url || s.embed)?.embed ||
+          data?.servers?.find((s) => s.url)?.url ||
+          data?.sources?.[0]?.url ||
+          null;
+
+        if (firstEmbed && firstEmbed.startsWith("http")) {
+          generatedUrlEl.textContent = firstEmbed;
+          iframeWrapper.classList.remove("hidden");
+          playerIframe.src = firstEmbed;
+          anivexaResult.textContent = `Loaded from ${provider}: ${firstEmbed}`;
+        } else {
+          anivexaResult.textContent = `No embed URL found. Raw response: ${JSON.stringify(data).slice(0, 400)}`;
+        }
+      } catch (err) {
+        anivexaResult.textContent = `Error: ${err.message}. Wait a moment if Render is waking up, or try another provider/track.`;
+      }
     });
 
-    embedTemplateInput.addEventListener("input", updateGeneratedUrl);
     prevEpPage.addEventListener("click", () => {
       if (currentAnime && currentEpPage > 1) {
         currentEpPage--;
         loadEpisodes(currentAnime, currentEpPage);
       }
     });
+
     nextEpPage.addEventListener("click", () => {
       if (currentAnime) {
         currentEpPage++;
         loadEpisodes(currentAnime, currentEpPage);
       }
     });
-    nextEpPage.addEventListener("click", () => {
-      if (currentAnime) {
-        currentEpPage++;
-        loadEpisodes(currentAnime.mal_id, currentEpPage);
-      }
-    });
 
     document.getElementById("closeModal").addEventListener("click", () => {
       playerModal.classList.add("hidden");
+      playerIframe.src = "";
+      iframeWrapper.classList.add("hidden");
     });
 
     // Close modal on outside click
     playerModal.addEventListener("click", (e) => {
-      if (e.target === playerModal) playerModal.classList.add("hidden");
+      if (e.target === playerModal) {
+        playerModal.classList.add("hidden");
+        playerIframe.src = "";
+        iframeWrapper.classList.add("hidden");
+      }
     });
 
     // Initial load
