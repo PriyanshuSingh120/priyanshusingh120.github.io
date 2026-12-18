@@ -53,6 +53,26 @@ const movieDatabase = {
     }
   ]
 },
+    "avengers-doomsday": {
+  "title": "Avengers: Doomsday",
+  "img": "https://image.tmdb.org/t/p/w500/jzPwsojjFStf5lR5Nm07w2hH56G.jpg",
+  "year": "2026",
+  "genre": "Sci-Fi, Action, Adventure",
+  "tmdb": "1003596",
+  "imdb": "tt21357150",
+  "isSeries": false,
+  "src": "https://player.abyssplayer.com/UvJVejRcZ",
+  "servers": [
+    {
+      "name": "Server 2",
+      "src": "https://player.abyssplayer.com/UvJVejRcZ"
+    },
+    {
+      "name": "Server 1 (HDPlay4u)",
+      "src": "https://hdplay4u.tv/tt21357150"
+    }
+  ]
+},
     "o-m-operation-mole": {
   "title": "O.M: Operation Mole",
   "img": "https://image.tmdb.org/t/p/w500/mDZvQNZbDe61PVkx6jTRWh1I4OQ.jpg",
