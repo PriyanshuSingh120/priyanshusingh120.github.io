@@ -64,11 +64,11 @@ const movieDatabase = {
   "src": "https://player.abyssplayer.com/UvJVejRcZ",
   "servers": [
     {
-      "name": "Server 2",
+      "name": "Server 1",
       "src": "https://player.abyssplayer.com/UvJVejRcZ"
     },
     {
-      "name": "Server 1 (HDPlay4u)",
+      "name": "Server 2 (Smooth)",
       "src": "https://hdplay4u.tv/tt21357150"
     }
   ]
