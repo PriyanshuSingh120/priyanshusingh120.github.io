@@ -1374,6 +1374,7 @@ let currentTmdbId = null;
 let currentIsSeries = false;
 let currentSeason = 1;
 let currentEpisode = 1;
+const ULTRASHOW_PUB = 'slaopfn6lwwk';
 
 // Holds active providers for current movie/series
 let activeServerList = [];
@@ -1381,7 +1382,21 @@ let activeServerList = [];
 /**
  * External Stream Providers (Used as backups or for non-database titles)
  */
+const ULTRASHOW_PUB = 'slaopfn6lwwk';
+
+/**
+ * External Stream Providers (Used as backups or for non-database titles)
+ */
 const STREAM_PROVIDERS = [
+    {
+        id: "prigames",
+        name: "Prigames",
+        icon: "fas fa-crown",
+        getUrl: (id, isTv, s, e) =>
+            isTv
+                ? `https://p.ultrashow.club/?tmdb_id=${id}&type=series&s=${s}&e=${e}&pub=${ULTRASHOW_PUB}`
+                : `https://p.ultrashow.club/?tmdb_id=${id}&pub=${ULTRASHOW_PUB}`
+    },
     {
         id: "vidlink",
         name: "VidLink",
