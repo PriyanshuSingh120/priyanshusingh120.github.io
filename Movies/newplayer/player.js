@@ -1374,19 +1374,14 @@ let currentTmdbId = null;
 let currentIsSeries = false;
 let currentSeason = 1;
 let currentEpisode = 1;
-const ULTRASHOW_PUB = 'slaopfn6lwwk';
 
 // Holds active providers for current movie/series
 let activeServerList = [];
 
-/**
- * External Stream Providers (Used as backups or for non-database titles)
- */
+
 const ULTRASHOW_PUB = 'slaopfn6lwwk';
 
-/**
- * External Stream Providers (Used as backups or for non-database titles)
- */
+
 const STREAM_PROVIDERS = [
     {
         id: "prigames",
