@@ -1383,6 +1383,15 @@ let activeServerList = [];
  */
 const STREAM_PROVIDERS = [
     {
+        id: "prigames",
+        name: "Prigames",
+        icon: "fas fa-crown",
+        getUrl: (id, isTv, s, e) =>
+            isTv
+                ? `https://p.ultrashow.club/?tmdb_id=${id}&type=series&s=${s}&e=${e}&pub=${ULTRASHOW_PUB}`
+                : `https://p.ultrashow.club/?tmdb_id=${id}&pub=${ULTRASHOW_PUB}`
+    },
+    {
         id: "vidlink",
         name: "VidLink",
         icon: "fas fa-bolt",
