@@ -1381,6 +1381,7 @@ let activeServerList = [];
 /**
  * External Stream Providers (Used as backups or for non-database titles)
  */
+const ULTRASHOW_PUB = 'slaopfn6lwwk';
 const STREAM_PROVIDERS = [
     {
         id: "prigames",
