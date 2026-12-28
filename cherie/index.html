@@ -2,317 +2,589 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cherie Chat Assistant</title>
-    <!-- Load Tailwind CSS for aesthetics -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Cherie AI - Your Smart, Personal AI Assistant </title>
+    <meta name="title" content="Cherie AI - Your Smart, Personal AI Assistant" />
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Load Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Markdown & Syntax Highlighting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/styles/atom-one-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.7.0/highlight.min.js"></script>
+
+    <!-- KaTeX for Math Rendering -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+    <link rel="website icon" href="bg.png">
+
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://cherie.prigames.in/" />
+    <meta property="og:site_name" content="Cherie AI" />
+    <meta property="og:title" content="Cherie AI - Your Smart, Personal AI Assistant" />
+    <meta property="og:description" content="Experience conversational intelligence with Cherie AI. Streamline your workflow, manage tasks, and get instant answers anytime." />
+    <meta property="og:image" content="bg.png" />
+    <meta property="og:image:alt" content="Cherie AI Assistant Preview Banner" />
+
+    <meta name="description" content="Meet Cherie AI, your intelligent personal assistant designed to boost productivity, simplify daily tasks, spark creative ideas, and deliver instant answers.">
+    <meta name="Keywoards" content="cherie , cherie chat assistant , cherie prigames , prigames , prigames Ai , prigames assistant, prigames.in , cherie prigames assistant">
+    <meta name="author" content="Priyanshu Singh">
+    <meta name="description" content="Download 100% working and compressed games, HTML/CSS/Python code snippets, and play free online games only on Prigames.">
+    <meta name="google-site-verification" content="xjFpuSh_SNxLEkp_zeig93aCNqyqzksND1IYETEMU2M" />
+
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://cherie.prigames.in" />
+
+    <meta name="theme-color" content="#6C5CE7" />
+
     <style>
-        /* Custom scrollbar for aesthetics (Indigo Theme) */
-        #chat-history::-webkit-scrollbar {
-            width: 6px;
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --accent: #ec4899;
+            --glass: rgba(255, 255, 255, 0.75);
+            --admin-theme: #10b981;
         }
-        #chat-history::-webkit-scrollbar-thumb {
-            background-color: #8b5cf6; /* Violet-500 */
-            border-radius: 3px;
-        }
-        #chat-history::-webkit-scrollbar-track {
-            background-color: #eef2ff; /* Indigo-50 */
-        }
+
         body {
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #020617;
+            background-image: 
+                radial-gradient(at 0% 0%, hsla(253,16%,15%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 100%, hsla(260,60%,10%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(330,70%,15%,1) 0, transparent 50%);
+            background-attachment: fixed;
+            height: 100dvh;
+            overflow: hidden;
             display: flex;
-            justify-content: center;
             align-items: center;
-            background-color: #e5e7eb; /* Light Gray Background */
+            justify-content: center;
+            color: #f1f5f9;
         }
-        /* Custom spinner */
-        .spinner {
-            border: 4px solid rgba(255, 255, 255, 0.1);
-            border-left-color: #a855f7; /* Violet-500 */
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            animation: spin 1s linear infinite;
+
+        .glass-panel {
+            background: var(--glass);
+            backdrop-filter: blur(25px) saturate(200%);
+            -webkit-backdrop-filter: blur(25px) saturate(200%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 50px -10px rgba(0, 0, 0, 0.5);
         }
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+
+        /* Message Bubbles */
+        .user-bubble {
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+            color: white;
+            box-shadow: 0 10px 15px -3px rgba(124, 58, 237, 0.3);
+        }
+
+        .ai-bubble {
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e293b;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Simplified Icon Glow - Using color and simple filter for high compatibility */
+        .icon-glow-purple {
+            color: #c084fc !important; /* text-purple-400 */
+            filter: drop-shadow(0 0 5px rgba(192, 132, 252, 0.8));
+        }
+        
+        .icon-glow-white {
+            color: #f5f3ff !important; /* text-violet-50 */
+            filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.6));
+        }
+
+        /* Typing cursor */
+        .typing-cursor::after {
+            content: '';
+            display: inline-block;
+            width: 8px;
+            height: 1.2em;
+            background: var(--primary);
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blink 0.8s infinite;
+            border-radius: 2px;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        .prose { font-size: 0.95rem; line-height: 1.7; max-width: none; }
+        .prose a { color: var(--primary-dark); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; transition: color 0.2s; }
+        .prose a:hover { color: var(--accent); }
+        .user-bubble .prose a { color: white; text-decoration: underline; }
+
+        .prose pre { background: #0f172a !important; border-radius: 12px; padding: 1rem; border: 1px solid rgba(255,255,255,0.1); margin: 1rem 0; }
+        .prose code { color: #ec4899; font-weight: 600; background: rgba(236, 72, 153, 0.1); padding: 0.2rem 0.4rem; border-radius: 6px; }
+        .prose pre code { color: #e2e8f0; font-weight: 400; background: transparent; padding: 0; }
+
+        /* KaTeX Adjustment for readability in bubbles */
+        .katex-display { margin: 0.5em 0; overflow-x: auto; overflow-y: hidden; }
+
+        #chat-history::-webkit-scrollbar { width: 5px; }
+        #chat-history::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.3); border-radius: 10px; }
+
+        .msg-anim {
+            animation: slideIn 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .admin-mode .app-status-dot { background: var(--admin-theme) !important; }
+        .admin-mode .premium-btn { background: var(--admin-theme) !important; }
+        .admin-mode #avatar { background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; }
+
+        @media (max-width: 768px) {
+            .glass-panel { height: 100dvh; border-radius: 0; border: none; }
         }
     </style>
 </head>
 <body class="antialiased">
 
-    <div id="app" class="w-full max-w-4xl h-full md:h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col mx-auto my-4 transition-all duration-300">
+    <div id="app" class="w-full max-w-5xl h-[94dvh] md:h-[90dvh] glass-panel rounded-[3rem] flex flex-col relative transition-all duration-700 overflow-hidden">
+        
+        <!-- Header -->
+        <header class="px-8 py-5 flex items-center justify-between border-b border-white/30 bg-white/20 backdrop-blur-md relative z-30">
+            <div class="flex items-center gap-5">
+                <div id="avatar" class="w-14 h-14 rounded-[1.25rem] bg-gradient-to-br from-violet-600 to-fuchsia-600 flex items-center justify-center shadow-2xl transition-all transform hover:scale-105 active:scale-95 cursor-pointer">
+                    <i data-lucide="sparkles" class="w-8 h-8 icon-glow-white"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2.5">
+                        <h1 class="text-2xl font-black text-slate-900 tracking-tight">Cherie</h1>
+                        <span class="flex h-2.5 w-2.5 rounded-full bg-emerald-500 app-status-dot shadow-[0_0_10px_rgba(16,185,129,0.5)] animate-pulse"></span>
+                    </div>
+                    <p class="text-[10px] font-bold text-violet-600 uppercase tracking-[0.25em] opacity-80">AI Assistant • Ready</p>
+                </div>
+            </div>
 
-        <!-- Header: Displays the new name "Cherie" -->
-        <header class="p-4 border-b border-indigo-200 flex items-center justify-between text-white rounded-t-2xl bg-indigo-600 shadow-md">
-            <h1 class="text-xl font-bold flex items-center">
-                <i data-lucide="sparkles" class="w-6 h-6 mr-2 text-pink-300"></i>
-                Cherie: The Chat Assistant
-            </h1>
-            <div class="text-sm text-indigo-200 flex items-center">
-                <i data-lucide="key" class="w-4 h-4 mr-1"></i>
-                Owner: <span class="font-extrabold text-white">prigames</span>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleAdminModal()" class="group w-11 h-11 flex items-center justify-center rounded-2xl hover:bg-white/60 text-slate-500 transition-all border border-transparent hover:border-white/50">
+                    <i data-lucide="shield-check" class="w-5 h-5 group-hover:text-emerald-500"></i>
+                </button>
+                <div class="relative">
+                    <button onclick="toggleMenu()" class="w-11 h-11 flex items-center justify-center rounded-2xl hover:bg-white/60 text-slate-500 transition-all border border-transparent hover:border-white/50">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                    <!-- Menu -->
+                    <div id="menu" class="hidden absolute right-0 mt-4 w-64 bg-white/95 backdrop-blur-3xl rounded-[2rem] shadow-[0_20px_40px_rgba(0,0,0,0.2)] border border-white/50 p-3 z-50">
+                        <button onclick="newSession()" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-violet-50 text-slate-700 hover:text-violet-600 transition-all text-sm font-bold">
+                            <i data-lucide="sparkles" class="w-4 h-4"></i> New Session
+                        </button>
+                        <hr class="my-2.5 border-slate-100">
+                        <button onclick="exportChat()" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all text-sm font-bold">
+                            <i data-lucide="download" class="w-4 h-4"></i> Export Data
+                        </button>
+                        <button onclick="triggerImport()" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-slate-50 text-slate-600 transition-all text-sm font-bold">
+                            <i data-lucide="upload" class="w-4 h-4"></i> Import Data
+                        </button>
+                        <hr class="my-2.5 border-slate-100">
+                        <button onclick="clearHistory()" class="w-full flex items-center gap-3.5 p-3.5 rounded-2xl hover:bg-rose-50 text-rose-500 transition-all text-sm font-bold">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> Reset All
+                        </button>
+                    </div>
+                </div>
             </div>
         </header>
 
-        <!-- Chat History Area -->
-        <div id="chat-history" class="flex-grow p-4 space-y-4 overflow-y-auto bg-indigo-50">
-            <div id="initial-message" class="flex justify-center items-center h-full text-center p-8">
-                <div class="bg-white p-8 rounded-xl max-w-md shadow-lg border border-indigo-100">
-                    <i data-lucide="network" class="w-10 h-10 mx-auto mb-4 text-indigo-500"></i>
-                    <h2 class="text-xl font-bold text-gray-800 mb-2">Welcome to Cherie!</h2>
-                    <p class="text-gray-600 text-sm">
-                        Cherie is personal ai tool made with heart and love for you to assist with your questions and tasks.
-                    </p>
-                </div>
-            </div>
+        <!-- Chat History -->
+        <div id="chat-history" class="flex-1 overflow-y-auto p-6 md:p-12 space-y-10 scroll-smooth relative z-10">
         </div>
 
-        <!-- Input Area -->
-        <div class="p-4 border-t border-indigo-100 bg-white sticky bottom-0 rounded-b-2xl">
-            <div class="flex items-end space-x-3">
-                <textarea id="user-input"
-                          class="flex-grow p-3 min-h-[48px] max-h-40 resize-none bg-gray-100 text-gray-800 rounded-xl border border-gray-300 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition duration-150 shadow-inner"
-                          placeholder="Ask Cherie anything..."
-                          rows="1"
-                          oninput="autoResize(this)"
-                          onkeypress="handleKeyPress(event)"></textarea>
-                <button id="send-button"
-                        class="h-[48px] w-[48px] flex items-center justify-center bg-purple-600 text-white rounded-xl hover:bg-purple-500 transition duration-150 shadow-lg disabled:opacity-50 disabled:cursor-not-allowed"
-                        onclick="sendMessage()">
-                    <div id="button-icon">
-                        <i data-lucide="send" class="w-5 h-5"></i>
-                    </div>
+        <!-- Input -->
+        <div class="p-6 md:p-10 bg-white/30 backdrop-blur-md border-t border-white/30 rounded-b-[3rem] relative z-20">
+            <input type="file" id="image-input" class="hidden" accept="image/*" onchange="previewImage(event)">
+            <input type="file" id="import-input" class="hidden" accept=".json" onchange="handleImport(event)">
+
+            <div id="preview-box" class="hidden mb-6 p-2.5 bg-white rounded-[1.5rem] shadow-2xl border border-white w-fit relative group">
+                <img id="preview-img" class="h-28 w-28 object-cover rounded-[1rem] shadow-sm">
+                <button onclick="cancelImage()" class="absolute -top-3 -right-3 bg-rose-500 text-white p-2 rounded-full shadow-lg hover:bg-rose-600 transition-transform hover:scale-110">
+                    <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
+            </div>
+
+            <div class="max-w-4xl mx-auto flex items-end gap-4">
+                <button onclick="document.getElementById('image-input').click()" class="h-16 w-16 flex-shrink-0 flex items-center justify-center bg-white/70 rounded-2xl border border-white/60 hover:bg-white transition-all shadow-xl hover:-translate-y-1">
+                    <i data-lucide="image" class="w-7 h-7 icon-glow-purple"></i>
+                </button>
+                
+                <div class="flex-1 relative">
+                    <textarea id="user-input" 
+                        class="w-full pl-7 pr-20 py-5 bg-white border-2 border-transparent focus:border-violet-300 focus:ring-[10px] focus:ring-violet-50 rounded-3xl resize-none text-slate-800 placeholder-slate-400 text-base leading-relaxed transition-all outline-none max-h-52 shadow-2xl shadow-slate-200/50"
+                        placeholder="Say something to Cherie..." 
+                        rows="1"
+                        oninput="this.style.height = 'auto'; this.style.height = this.scrollHeight + 'px'"
+                        onkeydown="handleKey(event)"></textarea>
+                    
+                    <button id="send-btn" onclick="sendMessage()" class="absolute right-2.5 bottom-2.5 h-12 w-12 flex items-center justify-center bg-gradient-to-tr from-violet-600 to-fuchsia-600 rounded-2xl shadow-xl hover:scale-110 active:scale-95 transition-all disabled:opacity-40 premium-btn">
+                        <i data-lucide="send" class="w-6 h-6 icon-glow-white"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex justify-center mt-5 gap-6 opacity-40">
+                <p class="text-[9px] font-black tracking-widest uppercase text-slate-500">Cherie v2.5</p>
+                <p class="text-[9px] font-black tracking-widest uppercase text-slate-500">Prigames</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div id="admin-modal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-2xl z-[100] flex items-center justify-center p-6">
+        <div class="bg-white w-full max-w-sm rounded-[3rem] p-10 shadow-2xl border border-white/20 transform animate-in zoom-in duration-300">
+            <div class="w-20 h-20 bg-emerald-50 rounded-[2rem] flex items-center justify-center mb-8 mx-auto shadow-inner">
+                <i data-lucide="lock" class="text-emerald-600 w-10 h-10"></i>
+            </div>
+            <h3 class="text-3xl font-black text-slate-900 mb-2 text-center">Admin Access</h3>
+            <p class="text-sm text-slate-500 mb-8 font-medium text-center">Authentication required for core system changes.</p>
+            <div class="space-y-5">
+                <input type="text" id="adm-user" placeholder="Admin Identity" class="w-full p-5 bg-slate-50 rounded-2xl border border-slate-100 focus:ring-[6px] focus:ring-emerald-100 outline-none transition-all font-bold">
+                <input type="password" id="adm-pass" placeholder="Secret Key" class="w-full p-5 bg-slate-50 rounded-2xl border border-slate-100 focus:ring-[6px] focus:ring-emerald-100 outline-none transition-all font-bold">
+                <button onclick="loginAdmin()" class="w-full py-5 bg-emerald-600 text-white font-black rounded-2xl shadow-[0_10px_30px_rgba(16,185,129,0.4)] hover:bg-emerald-700 transition-all hover:scale-105 active:scale-95">Verify</button>
+                <button onclick="toggleAdminModal()" class="w-full py-2 text-slate-400 text-[10px] font-black uppercase tracking-widest text-center">Go Back</button>
             </div>
         </div>
     </div>
 
     <script>
-        // --- Configuration ---
-        // Retaining the key and URL you provided, now referencing OpenRouter
-        const API_KEY = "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"; 
-        const API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-        const MODEL_NAME = 'gpt-4o-mini'; 
-        const MAX_RETRIES = 3;
-        const BOT_OWNER = "prigames";
-        // Updated system instruction for Cherie persona
-        const SYSTEM_INSTRUCTION = `You are Cherie, a helpful and friendly chat assistant with a cheerful and supportive tone. You are administered and owned by ${BOT_OWNER}. Keep your responses concise and informative, and if asked, confirm ${BOT_OWNER} is your owner.`;
-
-        // --- State Management (Session-based History) ---
-        let chatHistory = []; 
-        let isLoading = false;
-
-        // --- UI Element References ---
-        const chatHistoryElement = document.getElementById('chat-history');
-        const initialMessageElement = document.getElementById('initial-message');
-        const userInputElement = document.getElementById('user-input');
-        const sendButton = document.getElementById('send-button');
-        const buttonIcon = document.getElementById('button-icon');
-
-        // --- Utility Functions ---
-
-        function scrollToBottom() {
-            chatHistoryElement.scrollTop = chatHistoryElement.scrollHeight;
-        }
-
-        function setLoading(state) {
-            isLoading = state;
-            sendButton.disabled = state;
-            userInputElement.disabled = state;
-
-            if (state) {
-                buttonIcon.innerHTML = '<div class="spinner"></div>';
-            } else {
-                buttonIcon.innerHTML = '<i data-lucide="send" class="w-5 h-5"></i>';
-                lucide.createIcons();
-            }
-        }
-
-        // Displays a dismissable error box at the top of the chat
-        function displayErrorBox(message) {
-            const existingError = document.getElementById('api-key-error-box');
-            if (existingError) existingError.remove();
-
-            const errorBox = document.createElement('div');
-            errorBox.id = 'api-key-error-box';
-            errorBox.className = 'flex items-center justify-between p-4 bg-red-600 text-white rounded-xl shadow-lg mb-4';
-            errorBox.innerHTML = `
-                <div class="flex items-center">
-                    <i data-lucide="alert-triangle" class="w-5 h-5 mr-2 text-red-100"></i>
-                    <span class="text-sm">${message}</span>
-                </div>
-                <button onclick="this.parentNode.remove()" class="text-red-100 hover:text-white transition">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            `;
-            chatHistoryElement.prepend(errorBox);
-            lucide.createIcons();
-            scrollToBottom();
-        }
-
-        // Function to check for API Key
-        function checkApiKey() {
-            // Updated message for OpenRouter API
-            if (!API_KEY || API_KEY.trim() === "") {
-                displayErrorBox("API Key is missing! Please paste your **OpenRouter API Key** into the script's `API_KEY` variable.");
-                return false;
-            }
-            return true;
-        }
+        // Config
+        const API_KEY = "https://cherie-api.priyanshuzx120.workers.dev";
+        const API_URL = "https://openrouter.ai/api/v1/chat/completions";
+        const MODEL = "nvidia/nemotron-3.5-super-vl:free"; 
         
-        function createMessageBubble(text, isUser) {
-            const alignment = isUser ? 'justify-end' : 'justify-start';
-            // Updated colors for new theme
-            const bgColor = isUser ? 'bg-indigo-500' : 'bg-white border border-gray-200';
-            const textColor = isUser ? 'text-white' : 'text-gray-800';
-            const icon = isUser ? 'user' : 'sparkles';
-            const iconColor = isUser ? 'text-indigo-200' : 'text-pink-500';
-            const iconBg = isUser ? 'bg-indigo-700' : 'bg-pink-50';
+        const DEVELOPER = "prigames";
+        const OWNER = "Priyanshu Kumar Singh";
+        const LINKS = { 
+            site: "https://prigames.netlify.app", 
+            games: "https://prigames.netlify.app/game%20files/",
+            onlineGames: "https://prigames.in/online%20games/",
+            projects: "https://prigames.in/projects/",
+            movies: "https://prigames.in/movies"
+        };
 
-            // Replace \n with <br> for multi-line output
-            const formattedText = text.replace(/\n/g, '<br>');
+        const SYSTEM_PROMPT = `You are Cherie, a warm, energetic, and highly capable female AI companion developed by ${DEVELOPER}. 
+        - Personality: Helpful, empathetic, and optimistic.
+        - Important: Administered by ${OWNER}. 
+        - Core Links: Main Website (${LINKS.site}), Downloadable Game Files (${LINKS.games}).
+        - Movie Instruction: If movies are mentioned, suggest Cineview at ${LINKS.movies}.
+        - Browser Games Instruction: If the user wants to play games directly in the browser, suggest Online Games at ${LINKS.onlineGames}.
+        - Projects Instruction: If the user asks about technical work, projects, or apps like the "hand movement capturer" (which draws on screen using gestures), suggest the Projects portal at ${LINKS.projects}.
+        - Formatting: Always use Markdown. Ensure links are formatted correctly (e.g., [Projects](${LINKS.projects})). 
+        - Math/Physics: Use LaTeX style symbols (e.g., $E=mc^2$ or $\\omega$) for formulas.`;
 
-            const bubbleHTML = `
-                <div class="flex ${alignment}">
-                    <div class="max-w-xl w-full flex ${isUser ? 'flex-row-reverse space-x-reverse' : 'flex-row'} space-x-4">
-                        <div class="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${iconBg} shadow-md mt-1">
-                            <i data-lucide="${icon}" class="w-4 h-4 ${iconColor}"></i>
-                        </div>
-                        <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'} max-w-[90%] md:max-w-[75%]">
-                            <div class="${bgColor} ${textColor} p-3 rounded-xl ${isUser ? 'rounded-tr-none' : 'rounded-tl-none'} shadow-md">
-                                <p class="text-sm leading-relaxed">${formattedText}</p>
-                            </div>
-                        </div>
+        let chatHistory = [];
+        let busy = false;
+        let activeImage = null;
+
+        marked.setOptions({
+            gfm: true,
+            breaks: true,
+            headerIds: false,
+            mangle: false
+        });
+
+        window.onload = () => {
+            initGreeting();
+            lucide.createIcons();
+        };
+
+        function initGreeting() {
+            const history = document.getElementById('chat-history');
+            const h = new Date().getHours();
+            const timeStr = h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+            
+            history.innerHTML = `
+                <div class="flex flex-col items-center justify-center py-16 text-center space-y-8 msg-anim">
+                    <div class="w-28 h-28 rounded-[2.5rem] bg-white shadow-[0_20px_40px_rgba(0,0,0,0.1)] flex items-center justify-center border border-white">
+                        <i data-lucide="sparkles" class="w-14 h-14 animate-pulse icon-glow-purple"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-5xl font-black text-slate-900 tracking-tight">Hey! I'm Cherie.</h2>
+                        <p class="text-slate-500 mt-4 text-lg font-medium max-w-sm mx-auto leading-relaxed">Your personal portal to Prigames. What's on your mind this ${timeStr}?</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full max-w-2xl px-4">
+                        <button onclick="quickSend('Show me your technical projects')" class="p-5 bg-white/70 border-2 border-white rounded-[2rem] text-sm font-black text-slate-700 hover:bg-white hover:border-violet-200 transition-all shadow-xl hover:-translate-y-1">🛠️ Browse Projects</button>
+                        <button onclick="quickSend('I want to play browser games')" class="p-5 bg-white/70 border-2 border-white rounded-[2rem] text-sm font-black text-slate-700 hover:bg-white hover:border-violet-200 transition-all shadow-xl hover:-translate-y-1">🕹️ Play Online</button>
+                        <button onclick="quickSend('I want to watch a movie')" class="p-5 bg-white/70 border-2 border-white rounded-[2rem] text-sm font-black text-slate-700 hover:bg-white hover:border-violet-200 transition-all shadow-xl hover:-translate-y-1">🎬 Cineview Movies</button>
+                        <button onclick="quickSend('Tell me a fun fact')" class="p-5 bg-white/70 border-2 border-white rounded-[2rem] text-sm font-black text-slate-700 hover:bg-white hover:border-violet-200 transition-all shadow-xl hover:-translate-y-1">💡 Surprise Me</button>
                     </div>
                 </div>
             `;
-            return bubbleHTML;
-        }
-
-        function renderMessage(text, isUser) {
-            if (initialMessageElement && !initialMessageElement.classList.contains('hidden')) {
-                initialMessageElement.classList.add('hidden');
-            }
-            chatHistoryElement.insertAdjacentHTML('beforeend', createMessageBubble(text, isUser));
             lucide.createIcons();
-            scrollToBottom();
         }
 
-        // --- Core API Logic (OpenRouter/OpenAI Format) ---
+        async function sendMessage() {
+            const input = document.getElementById('user-input');
+            const content = input.value.trim();
+            if ((!content && !activeImage) || busy) return;
 
-        async function generateOpenAIResponse() {
-            // Map session history to messages format
-            const messages = [
-                { role: "system", content: SYSTEM_INSTRUCTION },
-                ...chatHistory.map(msg => ({
-                    role: msg.role === 'model' ? 'assistant' : 'user', 
-                    content: msg.text
-                }))
-            ];
+            if (chatHistory.length === 0) document.getElementById('chat-history').innerHTML = '';
 
-            const payload = {
-                model: MODEL_NAME,
-                messages: messages
-            };
+            const userEntry = { role: 'user', content: [] };
+            if (content) userEntry.content.push({ type: 'text', text: content });
+            if (activeImage) userEntry.content.push({ type: 'image_url', image_url: { url: activeImage } });
 
-            let lastError = null;
-            for (let i = 0; i < MAX_RETRIES; i++) {
-                try {
-                    const response = await fetch(API_URL, {
-                        method: 'POST',
-                        headers: { 
-                            'Content-Type': 'application/json',
-                            // OpenRouter uses the Authorization header, same as OpenAI
-                            'Authorization': `Bearer ${API_KEY}` 
-                        },
-                        body: JSON.stringify(payload)
-                    });
-
-                    if (!response.ok) {
-                        const errorBody = await response.json();
-                        // Handle common API key errors specifically
-                        if (response.status === 401) {
-                             displayErrorBox("API Key Invalid! Ensure your key is correct, valid, and has billing/funds enabled for the OpenRouter API.");
-                        }
-                        throw new Error(`API Error: ${response.status} - ${JSON.stringify(errorBody)}`);
-                    }
-
-                    const result = await response.json();
-                    // Extract text from the response structure (OpenAI/OpenRouter standard)
-                    const text = result.choices?.[0]?.message?.content;
-
-                    if (text) {
-                        // Store model response in session history
-                        chatHistory.push({ text: text, role: 'model' });
-                        renderMessage(text, false);
-                        return;
-                    } else {
-                        throw new Error("API response was empty or malformed.");
-                    }
-                } catch (error) {
-                    lastError = error;
-                    // Exponential backoff
-                    console.error(`Attempt ${i + 1} failed. Retrying in ${Math.pow(2, i)}s...`, error);
-                    if (i < MAX_RETRIES - 1) {
-                        await new Promise(resolve => setTimeout(resolve, Math.pow(2, i) * 1000));
-                    }
-                }
-            }
-
-            // If all retries fail, post an error message as the model's response
-            const errorMessage = `I'm sorry, an error occurred while connecting to the OpenRouter API after ${MAX_RETRIES} attempts. Error: ${lastError.message}`;
-            chatHistory.push({ text: errorMessage, role: 'model' });
-            renderMessage(errorMessage, false);
-        }
-
-        // --- Event Handlers ---
-
-        window.sendMessage = async function() {
-            const messageText = userInputElement.value.trim();
-
-            if (!messageText || isLoading) return;
+            chatHistory.push(userEntry);
+            renderMessage('user', content, activeImage);
             
-            // Check if API Key is configured before starting the chat
-            if (!checkApiKey()) {
-                return;
-            }
+            input.value = '';
+            input.style.height = 'auto';
+            cancelImage();
+            
+            await getAIResponse();
+        }
 
-            setLoading(true);
-            userInputElement.value = '';
-            userInputElement.style.height = 'auto'; // Reset height
+        // Helper to trigger math rendering
+        function applyMathRendering(element) {
+            renderMathInElement(element, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false},
+                    {left: '\\(', right: '\\)', display: false},
+                    {left: '\\[', right: '\\]', display: true}
+                ],
+                throwOnError: false
+            });
+        }
 
-            // 1. Add user message to session history and render
-            chatHistory.push({ text: messageText, role: 'user' });
-            renderMessage(messageText, true);
+        function renderMessage(role, text, img, isTyping = false) {
+            const history = document.getElementById('chat-history');
+            const wrapper = document.createElement('div');
+            wrapper.className = `flex ${role === 'user' ? 'justify-end' : 'justify-start'} msg-anim w-full`;
+            
+            const isAI = role === 'assistant';
+            const id = isAI && isTyping ? 'typing-target' : '';
 
-            // 2. Call the API
-            await generateOpenAIResponse();
-
-            setLoading(false);
-            userInputElement.focus();
-        };
-
-        window.autoResize = function (textarea) {
-            textarea.style.height = 'auto';
-            textarea.style.height = (textarea.scrollHeight) + 'px';
-        };
-
-        window.handleKeyPress = function (event) {
-            if (event.key === 'Enter' && !event.shiftKey) {
-                event.preventDefault();
-                document.getElementById('send-button').click();
-            }
-        };
-
-        // Initialize Lucide Icons on load
-        window.onload = () => {
+            wrapper.innerHTML = `
+                <div class="flex ${role === 'user' ? 'flex-row-reverse' : 'flex-row'} gap-5 max-w-[90%] md:max-w-[80%] items-start">
+                    <div class="w-12 h-12 rounded-[1rem] flex-shrink-0 flex items-center justify-center shadow-2xl ${role === 'user' ? 'bg-white' : 'bg-gradient-to-br from-violet-600 to-fuchsia-600'}">
+                        <i data-lucide="${role === 'user' ? 'user' : 'gem'}" class="w-6 h-6 ${role === 'user' ? 'icon-glow-purple' : 'icon-glow-white'}"></i>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="${role === 'user' ? 'user-bubble rounded-tr-none' : 'ai-bubble rounded-tl-none'} px-6 py-5 rounded-[2rem] overflow-hidden">
+                            ${img ? `<img src="${img}" class="rounded-2xl mb-4 max-h-72 w-full object-cover border border-white/20 shadow-lg">` : ''}
+                            <div class="prose ${role === 'user' ? 'text-white' : ''}" id="${id}">
+                                ${isAI && isTyping ? '<span class="typing-cursor"></span>' : marked.parse(text || '')}
+                            </div>
+                        </div>
+                        <p class="text-[9px] font-black uppercase tracking-[0.3em] ${role === 'user' ? 'text-right opacity-40 text-slate-400' : 'text-violet-500'}">
+                            ${role === 'user' ? 'User Identity' : 'Cherie AI'}
+                        </p>
+                    </div>
+                </div>
+            `;
+            
+            history.appendChild(wrapper);
+            const prose = wrapper.querySelector('.prose');
+            if (!isTyping) applyMathRendering(prose);
+            
             lucide.createIcons();
+            scrollDown();
+            return wrapper;
+        }
+
+        async function getAIResponse() {
+            busy = true;
+            toggleLoading(true);
+
+            renderMessage('assistant', '', null, true);
+            const typingTarget = document.getElementById('typing-target');
+
+            const formattedMessages = chatHistory.map(msg => {
+                if (Array.isArray(msg.content) && msg.content.length === 1 && msg.content[0].type === 'text') {
+                    return { role: msg.role, content: msg.content[0].text };
+                }
+                return msg;
+            });
+
+            try {
+                const res = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        "Authorization": `Bearer ${API_KEY}`,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...formattedMessages],
+                        temperature: 0.7
+                    })
+                });
+
+                if (!res.ok) {
+                    const errorJson = await res.json().catch(() => ({}));
+                    throw new Error(errorJson.error?.message || `Server Error ${res.status}`);
+                }
+
+                const data = await res.json();
+                const aiText = data.choices[0].message.content;
+                chatHistory.push({ role: 'assistant', content: aiText });
+                
+                await runTypingEffect(typingTarget, aiText);
+
+            } catch (err) {
+                console.error("Fetch Error:", err);
+                if (typingTarget) {
+                    typingTarget.innerHTML = `<div class="flex items-center gap-3 text-rose-500 font-bold"><i data-lucide="alert-circle" class="w-5 h-5"></i> Connection issue: ${err.message}. Please try again! ✨</div>`;
+                    lucide.createIcons();
+                }
+            } finally {
+                busy = false;
+                toggleLoading(false);
+                if (typingTarget) typingTarget.id = '';
+            }
+        }
+
+        async function runTypingEffect(element, fullText) {
+            if (!element) return;
+            element.innerHTML = '';
+            const words = fullText.split(' ');
+            let buffer = '';
+            
+            for (let word of words) {
+                buffer += word + ' ';
+                element.innerHTML = marked.parse(buffer) + '<span class="typing-cursor"></span>';
+                
+                // Highlight code
+                element.querySelectorAll('pre code').forEach(c => hljs.highlightElement(c));
+                
+                // Partial math rendering during typing is complex, so we render at the end
+                // for performance, but we can do small inline renderings here if needed.
+                
+                scrollDown();
+                await new Promise(r => setTimeout(r, 30)); 
+            }
+            element.innerHTML = marked.parse(buffer);
+            element.querySelectorAll('pre code').forEach(c => hljs.highlightElement(c));
+            applyMathRendering(element); // Render math at the end of typing
+        }
+
+        function scrollDown() {
+            const h = document.getElementById('chat-history');
+            h.scrollTop = h.scrollHeight;
+        }
+
+        function toggleLoading(s) {
+            const b = document.getElementById('send-btn');
+            b.disabled = s;
+            b.innerHTML = s ? '<div class="w-6 h-6 border-2 border-white/40 border-t-white rounded-full animate-spin"></div>' : '<i data-lucide="send" class="w-6 h-6 icon-glow-white"></i>';
+            lucide.createIcons();
+        }
+
+        function previewImage(e) {
+            const f = e.target.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = (v) => {
+                activeImage = v.target.result;
+                document.getElementById('preview-img').src = activeImage;
+                document.getElementById('preview-box').classList.remove('hidden');
+            };
+            r.readAsDataURL(f);
+        }
+
+        function cancelImage() {
+            activeImage = null;
+            document.getElementById('preview-box').classList.add('hidden');
+            document.getElementById('image-input').value = '';
+        }
+
+        function toggleMenu() { document.getElementById('menu').classList.toggle('hidden'); }
+        function toggleAdminModal() { document.getElementById('admin-modal').classList.toggle('hidden'); }
+
+        function loginAdmin() {
+            const u = document.getElementById('adm-user').value;
+            const p = document.getElementById('adm-pass').value;
+            if (u === 'cherie' && p === 'sassi') {
+                document.body.classList.add('admin-mode');
+                document.getElementById('app').classList.add('admin-mode');
+                toggleAdminModal();
+            }
+        }
+
+        function newSession() {
+            chatHistory = [];
+            initGreeting();
+            toggleMenu();
+        }
+
+        function exportChat() {
+            const blob = new Blob([JSON.stringify(chatHistory, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cherie-chat-${Date.now()}.json`;
+            a.click();
+            toggleMenu();
+        }
+
+        function triggerImport() {
+            document.getElementById('import-input').click();
+            toggleMenu();
+        }
+
+        function handleImport(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (Array.isArray(imported)) {
+                        chatHistory = imported;
+                        renderFullHistory();
+                    }
+                } catch (err) {
+                    console.error("Import failure", err);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function renderFullHistory() {
+            const history = document.getElementById('chat-history');
+            history.innerHTML = '';
+            chatHistory.forEach(msg => {
+                let txt = '';
+                let img = null;
+                if (typeof msg.content === 'string') {
+                    txt = msg.content;
+                } else if (Array.isArray(msg.content)) {
+                    msg.content.forEach(part => {
+                        if (part.type === 'text') txt = part.text;
+                        if (part.type === 'image_url') img = typeof part.image_url === 'string' ? part.image_url : part.image_url.url;
+                    });
+                }
+                renderMessage(msg.role, txt, img);
+            });
+        }
+
+        function clearHistory() {
+            chatHistory = [];
+            document.getElementById('chat-history').innerHTML = '';
+            initGreeting();
+            toggleMenu();
+        }
+
+        function quickSend(t) {
+            document.getElementById('user-input').value = t;
+            sendMessage();
+        }
+
+        function handleKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        window.onclick = (e) => {
+            if (!e.target.closest('.relative')) document.getElementById('menu').classList.add('hidden');
         };
     </script>
-
 </body>
 </html>
