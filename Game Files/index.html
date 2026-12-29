@@ -181,6 +181,9 @@
   <!-- Footer -->
   <footer class="border-t border-slate-800/80 bg-[#080b11] py-6 px-4 text-center text-sm text-slate-500">
     <p>© <span id="year"></span> Prigames. Built for fast & mobile-friendly gaming downloads.</p>
+    <p class="mt-1 text-xs text-slate-600">
+      Game posters & metadata provided by <a href="https://rawg.io" target="_blank" rel="noopener" class="text-cyan-500/80 hover:text-cyan-400 underline">RAWG.io</a>
+    </p>
   </footer>
 
   <!-- Quick-View Game Specs Modal -->
@@ -373,6 +376,46 @@
 
     // Point this to your GitHub raw/jsDelivr JSON or local games.json
     const GAMES_DB_URL = "./games.json";
+    // Your live Cloudflare Worker proxy for RAWG API
+    const RAWG_WORKER_URL = "https://rawg-api.priyanshuzx120.workers.dev/";
+
+    async function enrichWithRAWG(game) {
+      const cacheKey = `rawg_cache_${game.id}`;
+      try {
+        const cached = localStorage.getItem(cacheKey);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          // Cache for 24 hours to stay fast & well within API limits
+          if (Date.now() - parsed.ts < 86400000) {
+            return applyRAWGData(game, parsed.data);
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res = await fetch(`${RAWG_WORKER_URL}?name=${encodeURIComponent(game.title)}`);
+        if (!res.ok) return game;
+        const data = await res.json();
+        if (data && !data.error) {
+          try {
+            localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+          } catch (e) {}
+          return applyRAWGData(game, data);
+        }
+      } catch (e) {}
+      return game;
+    }
+
+    function applyRAWGData(game, data) {
+      return {
+        ...game,
+        image: data.image || game.image,
+        fallbackImage: game.fallbackImage || game.image,
+        rating: data.rating || game.rating,
+        released: data.released || game.released,
+        rawgMinReq: data.requirements?.minimum || null,
+      };
+    }
 
     async function loadGamesDatabase() {
       try {
@@ -386,6 +429,13 @@
       } catch (err) {
         // Silently fall back to built-in defaultGames
       }
+
+      // Render immediately with local/fallback data
+      renderGames();
+
+      // Then progressively enrich each game with live RAWG data & re-render
+      const enriched = await Promise.all(games.map(g => enrichWithRAWG(g)));
+      games = enriched;
       renderGames();
     }
 
@@ -418,7 +468,8 @@
 
       empty.classList.add("hidden");
       grid.innerHTML = filtered.map((game, idx) => {
-        const fallback = getPlaceholderImg(game.title);
+        const placeholder = getPlaceholderImg(game.title);
+        const fallback = game.fallbackImage || placeholder;
         const specsList = Object.entries(game.specs || {})
           .slice(0, 3)
           .map(([k, v]) => `<li><span class="text-slate-200 font-medium">${k}:</span> ${v}</li>`)
@@ -428,7 +479,7 @@
           <article id="${game.id}" class="animate-card group rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10" style="animation-delay:${idx * 40}ms">
             <div class="relative h-48 bg-slate-950 overflow-hidden cursor-pointer" onclick="openModal('${game.id}')">
               <img src="${game.image}" alt="${game.title}" loading="lazy"
-                onerror="this.onerror=null;this.src='${fallback}';"
+                onerror="if(!this.dataset.triedFallback){this.dataset.triedFallback='1';this.src='${fallback}';}else{this.onerror=null;this.src='${placeholder}';}"
                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
               <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
               <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-950/80 text-cyan-300 border border-cyan-500/20 backdrop-blur-sm">
@@ -464,11 +515,19 @@
       if (!game) return;
 
       const img = document.getElementById("modalImg");
+      const placeholder = getPlaceholderImg(game.title);
+      const fallback = game.fallbackImage || placeholder;
+      img.dataset.triedFallback = "";
       img.src = game.image;
       img.alt = game.title;
       img.onerror = function() {
-        this.onerror = null;
-        this.src = getPlaceholderImg(game.title);
+        if (!this.dataset.triedFallback) {
+          this.dataset.triedFallback = "1";
+          this.src = fallback;
+        } else {
+          this.onerror = null;
+          this.src = placeholder;
+        }
       };
 
       document.getElementById("modalCat").textContent = game.category;
@@ -486,7 +545,9 @@
 
       document.getElementById("modalSpecs").innerHTML = Object.entries(game.specs || {})
         .map(([k, v]) => `<li><strong class="text-white">${k}:</strong> ${v}</li>`)
-        .join("");
+        .join("") + (game.rawgMinReq
+          ? `<li class="pt-2 mt-2 border-t border-slate-800 text-xs text-slate-400 whitespace-pre-line"><strong class="text-cyan-400 block mb-1">RAWG PC Minimum:</strong>${game.rawgMinReq}</li>`
+          : "");
 
       document.getElementById("specsModal").classList.remove("hidden");
     }
