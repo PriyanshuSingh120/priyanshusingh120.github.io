@@ -1,370 +1,562 @@
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7112692067569722"
-     crossorigin="anonymous"></script>
-  
   <meta charset="UTF-8">
-  <meta property="og:title" content="Download Highly Compressed PC Games & Play Online with Prigames">
-  <meta property="og:description" content="Safe & 100% working game downloads. Play online games & explore game code snippets.">
-  <meta property="og:image" content="https://prigames.in/bg.png">
-  <link rel="icon" href="https://prigames.in/bg.png">
-
-  <meta name="description" content="Discover Prigames, the ultimate platform for downloading highly compressed PC games and enjoying online gaming. Explore safe, 100% working game files and dive into HTML & CSS game code snippets today!">
-  <meta name="Keywoards" content="Prigames,pri games,progames,pri games netlify,gamepro,prigames netlify, Gta 3,Gta San Andreas,Gta Vice City,Ravenfield,Python codes,Html and css Codes,slide bar,Online Games,Tic Tac Toe,Chess,Flappy Bird,Diwali Project,beginner website,Coder,gta games,game Files,filehub,Pc games">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#121212">
-  <meta name="author" content="Prigames">
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#0d1117">
+  <title>Prigames — Game Files & Online Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Emblema+One&family=Monoton&family=Rowdies&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Jaini&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Creepster&display=swap" rel="stylesheet">
-  <title>Prigames</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Custom scrollbar & subtle animations */
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0b0f17;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 229, 255, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 90%, rgba(59, 130, 246, 0.10), transparent 40%);
+      color: #e6edf3;
+    }
+    .font-display { font-family: 'Space Grotesk', sans-serif; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b0f17; }
+    ::-webkit-scrollbar-thumb { background: #263042; border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4b66; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-card { animation: fadeInUp 0.35s ease both; }
+
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(0, 229, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 229, 255, 0); }
+    }
+    .highlight-card {
+      border-color: #00e5ff !important;
+      animation: pulseRing 1.2s ease-out 2;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
 </head>
-<body >
-  <div id="skeleton-loader" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:9999;background:#121212;display:flex;flex-direction:column;gap:20px;justify-content:center;align-items:center;">
-    <div style="width:80%;max-width:600px;height:20px;background:#333;border-radius:4px;animation:pulse 1.5s infinite;"></div>
-    <div style="width:60%;max-width:400px;height:20px;background:#333;border-radius:4px;animation:pulse 1.5s infinite;"></div>
-    <div style="width:90%;max-width:500px;height:20px;background:#333;border-radius:4px;animation:pulse 1.5s infinite;"></div>
+<body class="min-h-screen flex flex-col selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- Sticky Glassmorphism Navbar -->
+  <header class="sticky top-0 z-40 bg-[#0b0f17]/85 backdrop-blur-xl border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Brand -->
+        <a href="https://prigames.in/" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_12px_#22d3ee]"></span>
+          <span class="font-display text-xl font-bold tracking-tight text-white">Prigames</span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden lg:flex items-center gap-1 ml-4">
+          <a href="https://prigames.in/" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Home</a>
+          <a href="#games" class="px-3 py-2 rounded-lg text-sm font-medium text-cyan-400 bg-cyan-500/10 border border-cyan-500/20">Game Files</a>
+          <a href="https://prigames.in/online games/" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Web Games</a>
+          <a href="https://prigames.in/Movies/" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Movies</a>
+          <a href="https://prigames.in/projects/" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Projects</a>
+          <a href="#tutor" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/70 transition">Tutorial</a>
+        </nav>
+
+        <!-- Search Box -->
+        <div class="relative flex-1 max-w-xs hidden sm:block ml-auto">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="searchDesktop" type="text" placeholder="Search games..." autocomplete="off"
+            class="w-full pl-9 pr-3 py-2 bg-slate-900/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="menuBtn" aria-label="Toggle Menu" class="lg:hidden p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Search + Collapsible Links -->
+      <div class="pb-3 sm:hidden">
+        <div class="relative">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/>
+          </svg>
+          <input id="searchMobile" type="text" placeholder="Search games..." autocomplete="off"
+            class="w-full pl-9 pr-3 py-2.5 bg-slate-900/90 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-cyan-400 transition">
+        </div>
+      </div>
+
+      <nav id="mobileMenu" class="hidden lg:hidden pb-4 pt-2 border-t border-slate-800 flex-col gap-1">
+        <a href="https://prigames.in/" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">Home</a>
+        <a href="#games" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-cyan-400 bg-cyan-500/10">Game Files</a>
+        <a href="https://prigames.in/online games/" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">Web Games</a>
+        <a href="https://prigames.in/Movies/" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">Movies</a>
+        <a href="https://prigames.in/projects/" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">Projects</a>
+        <a href="#tutor" class="block px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800">Installation Tutorial</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-1 w-full">
+
+    <!-- Hero Banner -->
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#111927] to-slate-900 border border-slate-800 p-6 sm:p-10 mb-8">
+      <div class="relative z-10 max-w-2xl">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 mb-4">
+          <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+          Safe & Working Compressed PC Games
+        </span>
+        <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+          Download Classic PC Games <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500">Fast & Easy</span>
+        </h1>
+        <p class="mt-3 text-slate-400 text-sm sm:text-base leading-relaxed">
+          Browse verified compressed game files, check system requirements before you download, and follow our step-by-step installation guide.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#games" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold transition shadow-lg shadow-blue-600/25">
+            Browse Library
+          </a>
+          <a href="#tutor" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 transition">
+            How to Install
+          </a>
+        </div>
+      </div>
+      <div class="hidden md:block absolute -right-10 -bottom-10 w-64 h-64 rounded-full bg-cyan-500/10 blur-3xl pointer-events-none"></div>
+    </section>
+
+    <!-- Category Filter Bar & Results Count -->
+    <section id="games" class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div id="filterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button data-cat="All" class="filter-pill px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-cyan-500 text-slate-950">All Games</button>
+        <button data-cat="GTA" class="filter-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600">GTA Series</button>
+        <button data-cat="Action" class="filter-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600">Action</button>
+        <button data-cat="Horror" class="filter-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600">Horror</button>
+        <button data-cat="Simulation" class="filter-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600">Simulation</button>
+      </div>
+      <p id="resultsCount" class="text-sm text-slate-400 shrink-0">Showing 9 games</p>
+    </section>
+
+    <!-- Games Grid -->
+    <section id="gameGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-14"></section>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-slate-900/50 border border-dashed border-slate-800 rounded-3xl mb-14">
+      <p class="text-lg font-semibold text-white">No games found</p>
+      <p class="text-sm text-slate-400 mt-1">Try a different search term or reset your category filter.</p>
+      <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium text-cyan-300 transition">
+        Show All Games
+      </button>
+    </div>
+
+    <!-- Installation Tutorial Section -->
+    <section id="tutor" class="mb-10">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display text-2xl font-bold text-white">Installation Tutorial</h2>
+        <a href="https://prigames.in/installation/tutorial" class="text-sm font-medium text-cyan-400 hover:text-cyan-300 transition">Open Full Guide →</a>
+      </div>
+      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-6 flex flex-col gap-4">
+        <div class="w-full h-72 sm:h-96 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 flex items-center justify-center relative">
+          <iframe src="iframe/tutorial.html" title="Installation Tutorial" class="w-full h-full border-0"
+            onerror="this.style.display='none'"></iframe>
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-sm text-slate-400">Need help extracting `.7z` or `.rar` game files? Follow our complete visual tutorial.</p>
+          <a href="https://prigames.in/installation/tutorial" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold text-center transition shrink-0">
+            View Full Tutorial
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/80 bg-[#080b11] py-6 px-4 text-center text-sm text-slate-500">
+    <p>© <span id="year"></span> Prigames. Built for fast & mobile-friendly gaming downloads.</p>
+  </footer>
+
+  <!-- Quick-View Game Specs Modal -->
+  <div id="specsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 overflow-hidden shadow-2xl animate-card">
+      <div class="relative h-48 bg-slate-950">
+        <img id="modalImg" src="" alt="" class="w-full h-full object-cover">
+        <button onclick="closeModal()" aria-label="Close modal" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-black/60 hover:bg-black/90 text-white flex items-center justify-center transition">
+          ✕
+        </button>
+        <span id="modalCat" class="absolute bottom-3 left-3 px-3 py-1 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950"></span>
+      </div>
+      <div class="p-5 sm:p-6">
+        <div class="flex items-start justify-between gap-2">
+          <h3 id="modalTitle" class="font-display text-2xl font-bold text-white"></h3>
+          <span id="modalSize" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-800 text-cyan-300 border border-slate-700 shrink-0"></span>
+        </div>
+        <p id="modalNote" class="hidden mt-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-2 rounded-lg"></p>
+        <div class="mt-4 bg-slate-950/70 border border-slate-800 rounded-xl p-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2.5">System Requirements</h4>
+          <ul id="modalSpecs" class="space-y-1.5 text-sm text-slate-300"></ul>
+        </div>
+        <div class="mt-5 flex gap-3">
+          <a id="modalDownload" href="#" class="flex-1 py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm text-center transition">
+            Download Now
+          </a>
+          <button onclick="closeModal()" class="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})"
+    class="hidden fixed bottom-5 right-5 z-40 w-11 h-11 rounded-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 shadow-lg shadow-cyan-500/25 flex items-center justify-center transition">
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <path d="M18 15l-6-6-6 6"/>
+    </svg>
+  </button>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-cyan-500/40 text-sm text-white shadow-xl"></div>
+
   <script>
-    let links = [
-        { name: "GTA 3", url: "#gta3" },
-        { name: "GTA Vice City", url: "#gtavc" },
-        { name: "GTA San Andreas", url: "#gtasan" },
-        { name: "Ravenfield", url: "#rav" },
-        { name: "Eye: The Horror Game", url: "#eye" },
-        { name: "Mafia: The City of lost heaven", url: "#Mafia"},
-        { name: "Call Of Duty 1", url: "#cod"},
-        { name: "Far Cry 2", url: "#farcry"},
-        { name: "Euro Truck Simulator 2", url: "#eurotruck2"},
-        { name: "Installation Tutorial", url: "#tutor"}
+    // Default fallback data (used if external games.json is not found)
+    const defaultGames = [
+      {
+        id: "gta3",
+        title: "GTA 3",
+        category: "GTA",
+        size: "~500 MB",
+        image: "https://i.pinimg.com/564x/6a/88/66/6a8866d611934bf7d2df312a6d56ee61.jpg",
+        url: "Gta 3/Gta 3.html",
+        specs: {
+          OS: "Windows 2000 / XP",
+          CPU: "Pentium III 450 MHz",
+          RAM: "96 MB",
+          GPU: "16 MB Direct3D (DX 8.1)",
+          Storage: "500 MB free space"
+        }
+      },
+      {
+        id: "gtavc",
+        title: "GTA Vice City",
+        category: "GTA",
+        size: "~915 MB",
+        image: "https://i.pinimg.com/564x/17/9a/8b/179a8be8d364c5cda4f87e75fb285b96.jpg",
+        url: "Gta Vice City/Gta Vice City.html",
+        specs: {
+          OS: "Windows 2000 / XP",
+          CPU: "800 MHz Pentium III / Athlon",
+          RAM: "128 MB",
+          GPU: "32 MB DirectX 9.0",
+          Storage: "915 MB (+635 MB uncompressed)"
+        }
+      },
+      {
+        id: "gtasan",
+        title: "GTA San Andreas",
+        category: "GTA",
+        size: "~3.6 GB",
+        image: "Gta San Adreas/Gta San Adreas.jfif",
+        url: "Gta San Adreas/Gta San Adreas.html",
+        specs: {
+          OS: "Windows 2000 / XP",
+          CPU: "1 GHz Pentium III / Athlon",
+          RAM: "256 MB",
+          GPU: "64 MB (GeForce 3 or better)",
+          Storage: "3.6 GB free space"
+        }
+      },
+      {
+        id: "rav",
+        title: "Ravenfield",
+        category: "Action",
+        size: "~1 GB",
+        image: "revenfield.jpg",
+        url: "https://www.mediafire.com/file/yld2yt6fr13b0pa/Ravenfield.v12.10.2023.7z/file",
+        specs: {
+          OS: "Windows XP SP2",
+          CPU: "32-bit, 2 GHz or faster",
+          RAM: "4 GB",
+          GPU: "Intel HD 3000 (DX 9.0c)",
+          Storage: "1 GB free space"
+        }
+      },
+      {
+        id: "eye",
+        title: "Eye: The Horror Game",
+        category: "Horror",
+        size: "~1 GB",
+        image: "eyes-the-horror-game-screenshot.avif",
+        url: "https://www.mediafire.com/file/e8h81j896qbei9j/eyes-2.2-windows.7z/file",
+        specs: {
+          OS: "Windows XP SP2",
+          CPU: "32-bit, 2 GHz or faster",
+          RAM: "4 GB",
+          GPU: "Intel HD 3000 (DX 9.0c)",
+          Storage: "1 GB free space"
+        }
+      },
+      {
+        id: "Mafia",
+        title: "Mafia: City of Lost Heaven",
+        category: "Action",
+        size: "~3 GB",
+        image: "Mafia/andlogo.png",
+        url: "Mafia/index.html",
+        specs: {
+          OS: "Windows XP / Vista / 7 / 8 / 10",
+          CPU: "1.4 GHz or faster",
+          RAM: "2 GB",
+          GPU: "DirectX 9.0 compatible",
+          Storage: "3 GB free space"
+        }
+      },
+      {
+        id: "eurotruck2",
+        title: "Euro Truck Simulator 2",
+        category: "Simulation",
+        size: "~25 GB",
+        image: "https://cdn.dlcompare.com/game_tetiere/upload/gameimage/file/euro-truck-simulator-2-west-balk-eb306a49-file-eb306a37.jpg.webp",
+        url: "https://drive.google.com/file/d/1nVwDl2mw7Yqg9Ma0ycQf6ytJNz00DMeO/view?usp=drivesdk",
+        specs: {
+          OS: "Windows 7 / 8.1 / 10 (64-bit)",
+          CPU: "Core i5-2400 / FX-6300",
+          RAM: "4 GB",
+          GPU: "GTX 670 / R9 270 (2 GB)",
+          Storage: "25 GB free space"
+        }
+      },
+      {
+        id: "cod",
+        title: "Call of Duty 1",
+        category: "Action",
+        size: "~1.4 GB",
+        image: "cod/icon.jpg",
+        url: "cod/index.html",
+        specs: {
+          OS: "Windows 98 / ME / 2000 / XP",
+          CPU: "Pentium III / Athlon 600 MHz",
+          RAM: "128 MB",
+          GPU: "32 MB DX 9.0b T&L card",
+          Storage: "1.4 GB free space"
+        }
+      },
+      {
+        id: "farcry",
+        title: "Far Cry 2",
+        category: "Action",
+        size: "~3.5 GB",
+        image: "farcry2/logo.webp",
+        url: "farcry2/index.html",
+        note: "Working error fixes are included on the download page.",
+        specs: {
+          OS: "Windows XP / Vista (64-bit)",
+          CPU: "Pentium 4 3.2 GHz / Athlon 64 3500+",
+          RAM: "1 GB",
+          GPU: "256 MB Shader Model 3",
+          Storage: "3.5 GB free space"
+        }
+      }
     ];
 
-    function showDropdown() {
-        document.getElementById("dropdownList").style.display = "block";
+    let games = [...defaultGames];
+    let activeCategory = "All";
+    let searchQuery = "";
+
+    // Point this to your GitHub raw/jsDelivr JSON or local games.json
+    const GAMES_DB_URL = "./games.json";
+
+    async function loadGamesDatabase() {
+      try {
+        const res = await fetch(GAMES_DB_URL, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            games = data;
+          }
+        }
+      } catch (err) {
+        // Silently fall back to built-in defaultGames
+      }
+      renderGames();
     }
 
-    function filterList() {
-        let searchValue = document.getElementById("searchBox").value.toLowerCase();
-        let dropdown = document.getElementById("dropdownList");
-        dropdown.innerHTML = "";
-
-        let filteredLinks = links.filter(link => link.name.toLowerCase().includes(searchValue));
-
-        if (filteredLinks.length === 0) {
-            dropdown.style.display = "none";
-            return;
-        }
-
-        dropdown.style.display = "block";
-
-        filteredLinks.forEach(link => {
-            let anchor = document.createElement("a");
-            anchor.href = link.url;
-            anchor.target = "_self";
-            anchor.textContent = link.name;
-            dropdown.appendChild(anchor);
-        });
+    function getPlaceholderImg(title) {
+      const text = encodeURIComponent(title || "Game");
+      return `https://placehold.co/600x400/111927/22d3ee?text=${text}`;
     }
 
-    document.addEventListener("click", function(event) {
-        if (!document.querySelector(".search-container").contains(event.target)) {
-            document.getElementById("dropdownList").style.display = "none";
-        }
+    function renderGames() {
+      const grid = document.getElementById("gameGrid");
+      const empty = document.getElementById("emptyState");
+      const count = document.getElementById("resultsCount");
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = games.filter(game => {
+        const matchesCat = activeCategory === "All" || game.category === activeCategory;
+        const matchesQuery = !q ||
+          game.title.toLowerCase().includes(q) ||
+          game.category.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+
+      count.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "game" : "games"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      grid.innerHTML = filtered.map((game, idx) => {
+        const fallback = getPlaceholderImg(game.title);
+        const specsList = Object.entries(game.specs || {})
+          .slice(0, 3)
+          .map(([k, v]) => `<li><span class="text-slate-200 font-medium">${k}:</span> ${v}</li>`)
+          .join("");
+
+        return `
+          <article id="${game.id}" class="animate-card group rounded-2xl bg-slate-900 border border-slate-800 hover:border-cyan-500/50 overflow-hidden flex flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-cyan-500/10" style="animation-delay:${idx * 40}ms">
+            <div class="relative h-48 bg-slate-950 overflow-hidden cursor-pointer" onclick="openModal('${game.id}')">
+              <img src="${game.image}" alt="${game.title}" loading="lazy"
+                onerror="this.onerror=null;this.src='${fallback}';"
+                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div>
+              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-950/80 text-cyan-300 border border-cyan-500/20 backdrop-blur-sm">
+                ${game.category}
+              </span>
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-950/80 text-slate-200 border border-slate-700/70 backdrop-blur-sm">
+                ${game.size || "PC Game"}
+              </span>
+            </div>
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="font-display text-xl font-bold text-white group-hover:text-cyan-300 transition cursor-pointer" onclick="openModal('${game.id}')">
+                ${game.title}
+              </h3>
+              <ul class="mt-3 space-y-1 text-xs text-slate-400 flex-1">
+                ${specsList}
+              </ul>
+              <div class="mt-5 flex items-center gap-2.5">
+                <a href="${game.url}" class="flex-1 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold text-center transition shadow-lg shadow-blue-600/20">
+                  Download
+                </a>
+                <button onclick="openModal('${game.id}')" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium border border-slate-700 transition">
+                  Specs
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function openModal(id) {
+      const game = games.find(g => g.id === id);
+      if (!game) return;
+
+      const img = document.getElementById("modalImg");
+      img.src = game.image;
+      img.alt = game.title;
+      img.onerror = function() {
+        this.onerror = null;
+        this.src = getPlaceholderImg(game.title);
+      };
+
+      document.getElementById("modalCat").textContent = game.category;
+      document.getElementById("modalTitle").textContent = game.title;
+      document.getElementById("modalSize").textContent = game.size || "PC Game";
+      document.getElementById("modalDownload").href = game.url;
+
+      const noteEl = document.getElementById("modalNote");
+      if (game.note) {
+        noteEl.textContent = game.note;
+        noteEl.classList.remove("hidden");
+      } else {
+        noteEl.classList.add("hidden");
+      }
+
+      document.getElementById("modalSpecs").innerHTML = Object.entries(game.specs || {})
+        .map(([k, v]) => `<li><strong class="text-white">${k}:</strong> ${v}</li>`)
+        .join("");
+
+      document.getElementById("specsModal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("specsModal").classList.add("hidden");
+    }
+
+    function resetFilters() {
+      activeCategory = "All";
+      searchQuery = "";
+      document.getElementById("searchDesktop").value = "";
+      document.getElementById("searchMobile").value = "";
+      updateFilterPills();
+      renderGames();
+      showToast("Filters reset — showing all games");
+    }
+
+    function updateFilterPills() {
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        const isActive = btn.dataset.cat === activeCategory;
+        btn.className = isActive
+          ? "filter-pill px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition bg-cyan-500 text-slate-950"
+          : "filter-pill px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-600";
+      });
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2500);
+    }
+
+    // Event Listeners
+    document.querySelectorAll(".filter-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeCategory = btn.dataset.cat;
+        updateFilterPills();
+        renderGames();
+      });
     });
+
+    ["searchDesktop", "searchMobile"].forEach(id => {
+      document.getElementById(id).addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        document.getElementById("searchDesktop").value = searchQuery;
+        document.getElementById("searchMobile").value = searchQuery;
+        renderGames();
+      });
+    });
+
+    document.getElementById("menuBtn").addEventListener("click", () => {
+      const menu = document.getElementById("mobileMenu");
+      menu.classList.toggle("hidden");
+      menu.classList.toggle("flex");
+    });
+
+    document.getElementById("specsModal").addEventListener("click", (e) => {
+      if (e.target.id === "specsModal") closeModal();
+    });
+
+    window.addEventListener("scroll", () => {
+      const btn = document.getElementById("backToTop");
+      if (window.scrollY > 350) btn.classList.remove("hidden");
+      else btn.classList.add("hidden");
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+    loadGamesDatabase();
   </script>
-
-<div class="overlay" id="overlay"></div>
-
-<div class="popup" id="popup">
-    <h2>Welcome to Prigames!</h2>
-    <p>Explore the best game files, code snippets, and online games.</p>
-    <button onclick="closePopup()">Let's Go</button>
-</div>
-
-<script>
-    window.onload = function() {
-        document.getElementById("popup").style.display = "block";
-        document.getElementById("overlay").style.display = "block";
-    };
-
-    function closePopup() {
-        document.getElementById("popup").style.display = "none";
-        document.getElementById("overlay").style.display = "none";
-    }
-</script>
-  <div class="top">
-    <a href="https://prigames.in/index.html/"><div id="top1"></div></a>
-    <a href="https://prigames.in/game files/"><div id="top2"></div></a>
-    <a href="https://prigames.in/online games/"><div id="top3"></div></a>
-    <a href="https://prigames.in/projects/"><div id="top4"></div></a>
-      <div class="search-container" id="pcsearch" class="top">
-        <input type="text" id="searchBox" placeholder="Search..." onkeyup="filterList()" onfocus="showDropdown()">
-        <div id="dropdownList" class="dropdown"></div>
-      </div>
-   </div>
-  <div class="search-container" id="andsearch">
-    <input type="text" id="searchBox" placeholder="Search..." onkeyup="filterList()" onfocus="showDropdown()">
-    <div id="dropdownList" class="dropdown"></div>
-  </div>
-
-  <label for="gta">   
-    <div id="gta" class="etc">
-      <h1>GTA Games</h1>
-      <div id="gta3">
-        <h2>GTA 3</h2>
-        <div class="flex">
-          <img loading="lazy" class="img" src="https://i.pinimg.com/564x/6a/88/66/6a8866d611934bf7d2df312a6d56ee61.jpg" alt="gta3" height="350px" >
-          <div class="sys">
-            <h3 class="h3">System Requirement</h3>
-            <ul>
-              <li><b>OS:</b> Microsoft® Windows® 2000/XP</li>
-              <li><b>Processor:</b>  Pentium III® 450 MHz CPU</li>
-              <li><b>Memory:</b>  96 MB RAM</li>
-              <li><b>Graphics:</b> 16 MB Direct 3D Video Card</li>
-              <li><b>DirectX Version:</b> Microsoft DirectX® 8.1</li>
-              <li><b>Hard Drive:</b>  500 MB uncompressed free hard disk space</li>
-              <li><b>Sound Card:</b>Fully DirectX compatible Sound Card </li>
-            </ul>
-          </div>
-        </div>
-        <div class="btn">
-          <a href="Gta 3/Gta 3.html"><button>Download</button></a>
-        </div>
-      </div>
-
-      <div id="gtavc">
-        <h2>VICE CITY</h2>
-        <div class="flex">
-          <img loading="lazy" class="img" src="https://i.pinimg.com/564x/17/9a/8b/179a8be8d364c5cda4f87e75fb285b96.jpg" alt="vice city" id="image" height="310px" >
-          <div class="sys">
-            <h3 class="h3">System Requirement</h3>
-            <ul>
-              <li><b>OS:</b> Microsoft® Windows® 2000/XP</li>
-              <li><b>Processor:</b> 800 MHz Intel Pentium III or 800 MHz AMD Athlon or 1.2GHz Intel Celeron or 1.2 GHz AMD Duron processor</li>
-              <li><b>Memory:</b> 128 MB of RAM</li>
-              <li><b>Graphics:</b> 32 MB video card with DirectX 9.0 compatible drivers (“GeForce” or better)</li>
-              <li><b>DirectX Version:</b> Microsoft DirectX® 9.0</li>
-              <li><b>Hard Drive:</b> 915 MB of free hard disk space (+ 635 MB if video card does NOT support DirectX Texture Compression)</li>
-              <li><b>Sound Card:</b> Sound Card with DirectX 9.0
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div class="btn">
-          <a href="Gta Vice City/Gta Vice City.html"><button>Download</button></a>
-        </div>
-      </div>
-
-      <div id="gtasan">
-        <h2>San Andreas</h2>
-        <div class="flex">
-          <img loading="lazy" class="img" src="Gta San Adreas/Gta San Adreas.jfif" alt="san andreas" height="310px" width="270px" >
-          <div class="sys">
-            <h3 class="h3">System Requirement</h3>
-            <ul>
-              <li><b>OS:</b> Microsoft® Windows® 2000/XP</li>
-              <li><b>Processor:</b> 1Ghz Pentium III or AMD Athlon Processor.</li>
-              <li><b>Memory:</b> 256MB of RAM</li>
-              <li><b>Graphics:</b> 64MB Video Card (Geforce 3 or better)</li>
-              <li><b>Hard Drive:</b> 3.6GB of free hard disk space (minimal install)</li>
-            </ul>
-          </div>
-        </div>
-        <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7112692067569722"
-     crossorigin="anonymous"></script>
-<ins class="adsbygoogle"
-     style="display:block; text-align:center;"
-     data-ad-layout="in-article"
-     data-ad-format="fluid"
-     data-ad-client="ca-pub-7112692067569722"
-     data-ad-slot="4739602966"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script>
-        
-        <div class="btn">
-          <a href="Gta San Adreas/Gta San Adreas.html"><button>Download</button></a>
-        </div>
-      </div>
-    </div>
-  </label>
-
-
-  
-  <div class="etc" id="rav">
-    <h1>RAVENFIELD</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="revenfield.jpg" alt="ravenfield image"    height="200px" width= "400px" id="ravimg">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b> Windows XP SP2        </li>
-          <li><b>CPU:</b> 32-bit, 2 GHz or Faster</li>
-          <li><b>Memory:</b> 4 GB RAM</li>
-          <li><b>GPU:</b> Intel HD 3000</li>
-          <li><b>Hard Drive:</b> 1 GB available space</li>
-          <li><b>DX:</b> Version 9.0c</li>
-        </ul>
-      </div>
-    </div>
-    <div class="btn">
-      <a href="https://www.mediafire.com/file/yld2yt6fr13b0pa/Ravenfield.v12.10.2023.7z/file"><button>Download</button></a>
-    </div>
-  </div>
-  
-
-  <div class="etc" id="eye">
-    <h1>EYE: THE HORROR GAME</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="eyes-the-horror-game-screenshot.avif" alt="eye:game" height="250px" id="eyeimg">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b> Windows XP SP2        </li>
-          <li><b>CPU:</b> 32-bit, 2 GHz or Faster</li>
-          <li><b>Memory:</b> 4 GB RAM</li>
-          <li><b>GPU:</b> Intel HD 3000</li>
-          <li><b>Hard Drive:</b> 1 GB available space</li>
-          <li><b>DX:</b> Version 9.0c</li>
-        </ul>
-      </div>
-    </div>
-    <div class="btn">
-      <a href="https://www.mediafire.com/file/e8h81j896qbei9j/eyes-2.2-windows.7z/file"><button>Download</button></a>
-    </div>
-  </div>
-
-  
-  <div class="etc" id="Mafia">
-    <h1>MAFIA: THE CITY OF LOST HEAVEN</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="Mafia/andlogo.png" alt="mafia img" height="350px" width="270px" id="">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b> Windows XP / Vista / 7 / 8 / 10</li>
-          <li><b>Processor:</b> 1.4 GHz or faster.</li>
-          <li><b>Memory:</b>  2 GB RAM</li>
-          <li><b>Graphics:</b>  3D Graphics card compatible with DirectX 9.0.</li>
-          <li><b>Storage:</b> 3 GB available space.</li>
-          <li><b>DirectX:</b> Version 9.0</li>
-          <li><b>Sound Card:</b> DirectX 9.0c compatible sound card. Compatibility notice: Windows 8 and above require DirectPlay.</li>
-        </ul>
-      </div>
-    </div>
-    <div class="btn">
-      <a href="Mafia/index.html"><button>Download</button></a>
-    </div>
-  </div>
-
-  <div class="etc" id="eurotruck2">
-    <h1>Euro Truck Simulator 2</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="https://cdn.dlcompare.com/game_tetiere/upload/gameimage/file/euro-truck-simulator-2-west-balk-eb306a49-file-eb306a37.jpg.webp" alt="Euro Truck Simulator 2">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b> Windows 7/8.1/10 (64-bit)</li>
-          <li><b>Processor:</b>Intel Core i5-2400 @ 3.1 GHz or AMD FX-6300 @ 3.5 GHz (or newer i5-6400 / Ryzen 3 1200)</li>
-          <li><b>Memory:</b>  4 GB RAM</li>
-          <li><b>Graphics:</b>  NVIDIA GeForce GTX 670 or AMD R9 270 (2GB VRAM) (or newer GTX 660 / RX 460 / HD 630)
-          </li>
-          <li><b>Storage:</b> 25 GB available space (HDD)</li>
-        </ul>
-      </div>
-    </div>
-    <div class="btn">
-      <a href="https://drive.google.com/file/d/1nVwDl2mw7Yqg9Ma0ycQf6ytJNz00DMeO/view?usp=drivesdk"><button>Download</button></a>
-    </div>
-  </div>
-  
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7112692067569722"
-     crossorigin="anonymous"></script>
-<!-- Movies one -->
-<ins class="adsbygoogle"
-     style="display:block"
-     data-ad-client="ca-pub-7112692067569722"
-     data-ad-slot="3950115530"
-     data-ad-format="auto"
-     data-full-width-responsive="true"></ins>
-<script>
-     (adsbygoogle = window.adsbygoogle || []).push({});
-</script><br>
-  <div class="etc" id="cod">
-    <h1>CALL OF DUTY 1</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="cod/icon.jpg" alt="call of duty">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b> Windows 98 / ME / 2000 / XP</li>
-          <li><b>Processor:</b> Pentium III 600 MHz or Athlon 600 MHz processor or higher</li>
-          <li><b>Memory:</b>  128 MB RAM</li>
-          <li><b>Graphics:</b>  3D hardware accelerator card required - 100% DirectX 9.0b compatible 32 MB hardware T&L-capable video card and latest drivers*
-          </li>
-          <li><b>Storage:</b> 1.4 GB of uncompressed free hard disk space (plus 400 MB for Windows 98/ME swap file, 600 MB for Windows 2000 / XP swap file)</li>
-          <li><b>Sound Card:</b> 100% DirectX 9.0b compatible 16-bit sound card and latest drivers</li>
-        </ul>
-      </div>
-    </div>
-    <div class="btn">
-      <a href="cod/index.html"><button>Download</button></a>
-    </div>
-  </div>
-
-  <div class="etc" id="farcry">
-    <h1>FAR CRY 2</h1>
-    <div class="flex">
-      <img loading="lazy" class="img" src="farcry2/logo.webp" alt="farcry2img" height="370px">
-      <div class="sys">
-        <h3 class="h3">System Requirement</h3>
-        <ul>
-          <li><b>OS:</b>Microsoft Windows XP or Windows Vista (64 is supported)</li>
-          <li><b>Processor:</b> Pentium 4 3.2 Ghz, Pentium D 2.66 Ghz, AMD Athlon 64 3500+ or better</li>
-          <li><b>Memory:</b>  1 GB</li>
-          <li><b>Graphics:</b>  256 MB, Shader Model 3 required, NVidia 6800 or ATI X1650 or better*
-          </li>
-          <li><b>Storage:</b> 3.5 GB (Multiple saves and user created maps will increase the amount of needed hard disk space.)</li>
-        </ul>
-      </div>
-    </div>
-    <p>Note: If You are facing any error then some working solution on Download Page</p>
-    <div class="btn">
-      <a href="farcry2/index.html"><button>Download</button></a>
-    </div>
-  </div>
-  
-  <div class="etc" id="tutor">
-    <h1>INSTALLATION TUTORIAL</h1>
-    <div id="view">
-      <iframe src="iframe/tutorial.html" frameborder="0"></iframe>
-      <a href="https://prigames.in/installation/tutorial" class="view-more">View Tutorial</a>
-    </div>
-  </div>
-  <script>
-    window.addEventListener("load", function () {
-      const loader = document.getElementById("skeleton-loader");
-      if (loader) loader.style.display = "none";
-    });
-</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
