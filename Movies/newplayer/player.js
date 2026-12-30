@@ -1535,7 +1535,7 @@ async function initPlayer() {
     activeServerList = [];
 
     // ================================================================
-    // SCENARIO 1: Movie/Series is in movieDatabase (Custom Priority)
+    // SCENARIO 1: Movie/Series is in movieDatabase (Prigames Top Priority)
     // ================================================================
     if (movieId && typeof movieDatabase !== 'undefined' && movieDatabase[movieId]) {
         const movie = movieDatabase[movieId];
@@ -1548,7 +1548,22 @@ async function initPlayer() {
         const downloadUrl = (movie.download || movie.downloadUrl || movie.download_url || '').trim();
         resolveDownloadUrl(movieId, currentTmdbId, downloadUrl);
 
-        // 1. Load custom servers (Supports both full servers array AND appending Server 2/3 to legacy entries)
+        // 0. TOP PRIORITY: Push Prigames FIRST if TMDB ID exists
+        if (currentTmdbId) {
+            const prigamesProv = STREAM_PROVIDERS.find(p => p.id === 'prigames');
+            if (prigamesProv) {
+                activeServerList.push({
+                    id: prigamesProv.id,
+                    name: prigamesProv.name,
+                    icon: prigamesProv.icon,
+                    isCustom: false,
+                    getUrl: prigamesProv.getUrl,
+                    url: prigamesProv.getUrl(currentTmdbId, currentIsSeries, 1, 1)
+                });
+            }
+        }
+
+        // 1. Load custom servers (Supports both full servers array AND legacy entries)
         const hasLegacyEpisodes = Array.isArray(movie.episodes) && movie.episodes.length > 0;
         const hasLegacySingle = Boolean(movie.src);
 
@@ -1574,11 +1589,10 @@ async function initPlayer() {
                 const initialUrl = srvEpisodes.length > 0 ? srvEpisodes[0] : srvSrc;
 
                 if (initialUrl) {
-                    const slotNum = activeServerList.length + 1;
                     activeServerList.push({
                         id: `custom-${idx}`,
-                        name: srv.name || (slotNum === 1 ? 'Server 1 (Main)' : `Server ${slotNum}`),
-                        icon: slotNum === 1 ? 'fas fa-play' : 'fas fa-hdd',
+                        name: srv.name || (idx === 0 ? 'Server 1 (Main)' : `Server ${idx + 1}`),
+                        icon: idx === 0 ? 'fas fa-play' : 'fas fa-hdd',
                         isCustom: true,
                         src: srvSrc,
                         episodes: srvEpisodes,
@@ -1598,9 +1612,10 @@ async function initPlayer() {
             });
         }
 
-        // 2. Append external TMDB providers as additional backup servers if TMDB ID exists
+        // 2. Append remaining external TMDB providers (skip Prigames so it doesn't duplicate)
         if (currentTmdbId) {
             STREAM_PROVIDERS.forEach(prov => {
+                if (prov.id === 'prigames') return;
                 activeServerList.push({
                     id: prov.id,
                     name: prov.name,
@@ -1614,7 +1629,7 @@ async function initPlayer() {
 
         buildServerButtons();
 
-        // 3. Start playback on the first available server (Server 1 / Custom priority)
+        // 3. Start playback on the first available server (Prigames when TMDB ID exists)
         if (activeServerList.length > 0) {
             const firstServer = activeServerList[0];
             currentActiveServer = firstServer.id;
